@@ -1,0 +1,9 @@
+node_modules
+dist
+.DS_Store
+*.local
+.env*
+# arquivos locais de trabalho (não vão para o repositório)
+_local/
+.taste-skill/
+tsconfig.tsbuildinfo

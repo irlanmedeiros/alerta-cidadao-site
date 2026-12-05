@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alerta Cidadão — Você vê o problema. A cidade resolve.</title>
+<meta name="description" content="O Alerta Cidadão leva sua ocorrência, com foto, vídeo e localização, direto ao órgão responsável: Bombeiros, SAMU, Defesa Civil, Guarda e Prefeitura.">
+<link rel="icon" type="image/svg+xml" href="../src/assets/img/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..700&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   TOKENS — identidade do Alerta Cidadão (painel admin + documento)
+   ========================================================================== */
+:root{
+  --bg:#0a0a0a;
+  --surface:#161616;
+  --raised:#242424;
+  --line:#2e2e2e;
+  --fg:#fdfcfc;
+  --fg-muted:#b4b0aa;
+
+  --red:#ea1a23;
+  --red-hover:#f23840;
+  --red-deep:#d31920;
+  --red-text:#ff3b43;
+
+  --paper:#f7f5f0;
+  --paper-2:#efece4;
+  --paper-3:#e5e1d6;
+  --paper-line:#e3dfd5;
+  --ink:#1c1917;
+  --ink-muted:#57524b;
+
+  --green:#2e9d3a;
+  --green-soft:#dff1df;
+  --amber-soft:#fbecd2;
+
+  --font-heading:"Archivo Black","Arial Black",sans-serif;
+  --font-body:"Schibsted Grotesk","Inter",system-ui,sans-serif;
+  --font-data:"Schibsted Grotesk",system-ui,sans-serif;
+
+  --margin:clamp(20px,3.2vw,48px);
+  --max:1380px;
+  --r-lg:16px;
+  --ease:cubic-bezier(.16,1,.3,1);
+
+  --noise:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+button{font:inherit;color:inherit}
+p{margin:0}
+h1,h2,h3,h4{margin:0;font-weight:400}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px;border-radius:4px}
+::selection{background:var(--red);color:#fff}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.wrap{width:100%;max-width:calc(var(--max) + var(--margin)*2);margin:0 auto;padding:0 var(--margin)}
+.dot{color:var(--red)}
+.grain{background-image:var(--noise)}
+
+/* Títulos: duas linhas, a segunda em vermelho, sempre nas fontes da marca */
+.title{font-family:var(--font-heading);font-size:clamp(30px,5.4vw,84px);line-height:.98;letter-spacing:-0.035em}
+.title .red{color:var(--red)}
+.paper .title{color:var(--ink)}
+.paper .title .red{color:var(--red-deep)}
+.kicker{display:block;font-weight:700;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--red-text);margin-bottom:22px}
+.paper .kicker{color:var(--red-deep)}
+.sub{font-size:clamp(18px,1.5vw,21px);line-height:1.5;max-width:56ch;margin-top:24px;color:var(--fg-muted)}
+.paper .sub{color:var(--ink-muted)}
+.paper{background:var(--paper);color:var(--ink)}
+.sec{padding:clamp(100px,11vw,170px) 0}
+
+/* Botões */
+.btn{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;min-height:52px;padding:0 24px;border-radius:999px;background:var(--red);color:#fff;text-decoration:none;font-weight:700;font-size:16px;border:0;cursor:pointer;transition:background .15s,transform .15s}
+.btn:hover{background:var(--red-hover)}
+.btn:active{transform:scale(.98)}
+.btn svg{width:18px;height:18px;transition:transform .2s var(--ease)}
+.btn:hover svg{transform:translateX(3px)}
+.btn-soft{background:rgba(255,255,255,.09);color:var(--fg)}
+.btn-soft:hover{background:rgba(255,255,255,.17)}
+.arrow-sq{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:8px;background:var(--raised);flex:none;transition:background .15s,transform .2s var(--ease)}
+.arrow-sq svg{width:18px;height:18px}
+
+/* ==========================================================================
+   NAV
+   ========================================================================== */
+.nav{position:absolute;top:0;left:0;right:0;z-index:20}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:96px;gap:24px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;white-space:nowrap}
+.brand img{width:40px;height:40px}
+.brand b{font-family:var(--font-heading);font-weight:400;font-size:19px;line-height:1;letter-spacing:-0.01em}
+.nav ul{list-style:none;display:flex;gap:4px;margin:0;padding:6px;background:rgba(255,255,255,.07);border-radius:999px}
+.nav ul a{display:block;text-decoration:none;font-size:15px;font-weight:500;color:#d6d2cc;padding:9px 15px;border-radius:999px;transition:color .15s,background .15s}
+.nav ul a:hover{color:var(--fg);background:rgba(255,255,255,.1)}
+.nav .btn{min-height:46px;padding:0 20px;font-size:15px}
+
+/* ==========================================================================
+   HERO — título à esquerda, à direita um chamado de verdade indo ao órgão
+   ========================================================================== */
+.hero{position:relative;min-height:100svh;display:flex;align-items:center;overflow:hidden;background-color:var(--bg);background-image:var(--noise),radial-gradient(55% 60% at 82% 70%,rgba(234,26,35,.22),rgba(234,26,35,0) 70%);padding:128px 0 72px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(40px,5vw,88px);align-items:center}
+.hero h1{font-family:var(--font-heading);font-size:clamp(40px,5.3vw,86px);line-height:.96;letter-spacing:-0.04em}
+.hero h1 .line{display:block;overflow:hidden;padding-bottom:.05em}
+.hero h1 .line > span{display:inline-block}
+.hero h1 .line:nth-child(2){color:var(--red)}
+.hero-sub{font-size:clamp(18px,1.45vw,21px);line-height:1.5;max-width:40ch;margin:28px 0 0;color:#dcd8d2}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
+.hero-pill{display:flex;align-items:center;gap:10px;margin-top:40px;font-size:15px;color:var(--fg-muted)}
+.hero-pill i{width:8px;height:8px;border-radius:50%;background:var(--red);animation:ping 2s infinite;flex:none}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(234,26,35,.55)}70%{box-shadow:0 0 0 12px rgba(234,26,35,0)}100%{box-shadow:0 0 0 0 rgba(234,26,35,0)}}
+.hero-orgs{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;font-weight:600;color:var(--fg-muted)}
+.hero-orgs b{color:var(--fg);font-weight:700;margin-right:6px}
+
+/* Palco: foto grande que troca conforme o tipo de chamado */
+.stage{position:relative}
+.stage-frame{position:relative;height:min(68vh,620px);min-height:440px;border-radius:22px;overflow:hidden;background:var(--surface)}
+.stage-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity .9s var(--ease),transform 6s linear}
+.stage-frame img.on{opacity:1;transform:scale(1)}
+.stage-frame::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,10,.35) 0%,rgba(10,10,10,0) 28%,rgba(10,10,10,0) 50%,rgba(10,10,10,.78) 100%);pointer-events:none}
+.stage-place{position:absolute;z-index:2;top:18px;left:18px;font-size:13px;font-weight:700;color:#fff;background:rgba(10,10,10,.6);backdrop-filter:blur(6px);padding:6px 11px;border-radius:999px}
+
+/* Cartão do chamado, no estilo do app */
+.ticket{position:absolute;z-index:3;left:-48px;bottom:96px;width:min(340px,82%);background:var(--paper);color:var(--ink);border-radius:18px;padding:18px 18px 16px;outline:6px solid var(--bg)}
+.ticket-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;font-weight:700;color:var(--ink-muted)}
+.ticket h2{font-family:var(--font-heading);font-size:24px;line-height:1.1;letter-spacing:-0.02em;margin:12px 0 14px}
+.ticket-to{display:flex;align-items:center;gap:12px;background:var(--paper-2);border-radius:12px;padding:10px 12px}
+.ticket-to .go{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;flex:none}
+.ticket-to .go svg{width:16px;height:16px}
+.ticket-to small{display:block;font-size:13px;color:var(--ink-muted)}
+.ticket-to b{display:block;font-size:16px;line-height:1.2}
+.ticket-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px}
+.ticket-steps span{font-size:13px;font-weight:600;color:var(--ink-muted)}
+.ticket-steps span::before{content:"";display:block;height:4px;border-radius:4px;background:var(--paper-3);margin-bottom:7px}
+.ticket-steps span.done::before{background:var(--green)}
+.ticket-steps span.now::before{background:linear-gradient(90deg,var(--red) 50%,var(--paper-3) 50%);background-size:200% 100%;animation:fillbar 1.6s linear infinite}
+.ticket-steps span.now{color:var(--ink)}
+@keyframes fillbar{from{background-position:100% 0}to{background-position:0 0}}
+.ticket .swap{transition:opacity .35s var(--ease),transform .35s var(--ease)}
+.ticket.out .swap{opacity:0;transform:translateY(6px)}
+
+/* Abas: escolha o tipo e veja o destino */
+.stage-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.stage-tabs button{position:relative;overflow:hidden;text-align:left;font:inherit;font-size:14px;font-weight:600;color:var(--fg-muted);background:var(--surface);border:0;border-radius:12px;padding:12px 14px 14px;cursor:pointer;transition:background .15s,color .15s;min-height:48px}
+.stage-tabs button:hover{background:var(--raised);color:var(--fg)}
+.stage-tabs button[aria-selected="true"]{background:var(--raised);color:var(--fg)}
+.stage-tabs button i{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--red)}
+.stage-tabs button[aria-selected="true"] i{animation:tabfill var(--dur,5s) linear forwards}
+.stage.paused .stage-tabs button[aria-selected="true"] i{animation:none;width:100%}
+@keyframes tabfill{to{width:100%}}
+
+/* ==========================================================================
+   PARA ONDE VAI — palavra gigante + painel interativo por cima
+   ========================================================================== */
+.router{position:relative;background-color:var(--bg);background-image:var(--noise);padding:clamp(80px,9vw,140px) 0 clamp(100px,11vw,160px);overflow:hidden}
+.router-head{text-align:center;max-width:1180px;margin:0 auto clamp(30px,4vw,56px);padding:0 var(--margin)}
+.router-head .sub{margin-left:auto;margin-right:auto}
+.router-stage{position:relative;display:grid;place-items:center;min-height:660px}
+.giant{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-family:var(--font-heading);font-size:clamp(90px,17vw,290px);line-height:.85;letter-spacing:-0.05em;color:var(--red);white-space:nowrap;pointer-events:none;user-select:none}
+.links{position:absolute;inset:0;pointer-events:none}
+.links span{position:absolute;height:1px;background:var(--red);transform-origin:left center;opacity:.8}
+.links span::before,.links span::after{content:"";position:absolute;top:-3px;width:7px;height:7px;border-radius:50%;background:var(--red)}
+.links span::before{left:-3px}.links span::after{right:-3px}
+.panel{position:relative;z-index:2;width:min(560px,calc(100% - 40px));background:rgba(22,22,22,.74);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.09);border-radius:22px;padding:20px;font-size:15px}
+.panel-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding:0 4px}
+.panel-top b{font-size:15px}
+.panel-top span{font-size:13px;color:var(--fg-muted)}
+.opts{display:grid;gap:7px}
+.opt{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:13px 18px;border-radius:14px;background:rgba(255,255,255,.07);font-size:16px;cursor:pointer;transition:background .15s,transform .15s}
+.opt:hover{background:rgba(255,255,255,.13)}
+.opt:active{transform:scale(.99)}
+.opt:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.opt[aria-pressed="true"]{background:var(--paper);color:var(--ink)}
+.opt small{font-size:13px;color:var(--fg-muted)}
+.opt[aria-pressed="true"] small{color:var(--ink-muted)}
+.opt .em{font-size:12px;font-weight:700;color:#fff;background:var(--red-deep);padding:3px 8px;border-radius:99px}
+.result{margin-top:12px;border-radius:14px;background:var(--paper);color:var(--ink);padding:16px 18px;display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center}
+.result .to{font-family:var(--font-heading);font-size:26px;line-height:1.05;letter-spacing:-0.02em;transition:opacity .18s}
+.result .proto{font-family:var(--font-data);font-size:13px;color:var(--ink-muted)}
+.result .note{grid-column:1 / -1;font-size:14px;color:var(--ink-muted);margin-top:4px;transition:opacity .18s}
+.result.swap .to,.result.swap .note{opacity:0}
+.go{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff}
+.go svg{width:18px;height:18px}
+.router-note{text-align:center;font-size:14px;color:var(--fg-muted);margin-top:24px;padding:0 var(--margin)}
+
+/* ==========================================================================
+   O QUE É + COMO FUNCIONA
+   ========================================================================== */
+.about-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;align-items:start}
+.about-left{grid-column:1 / span 6}
+.about-left .lead{font-size:clamp(22px,2vw,28px);line-height:1.35;margin-top:36px;max-width:30ch;color:var(--ink)}
+.about-left .lead strong{font-weight:800}
+.about-right{grid-column:8 / span 5;padding-top:8px}
+.who{list-style:none;margin:0;padding:0}
+.who li{display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:18px 0;border-top:1px solid var(--paper-line)}
+.who li:last-child{border-bottom:1px solid var(--paper-line)}
+.who b{font-size:18px}
+.who span{font-size:14px;color:var(--ink-muted);text-align:right;align-self:center}
+.who p{grid-column:1 / -1;font-size:16px;color:var(--ink-muted);line-height:1.5}
+.who-title{font-size:15px;font-weight:700;margin-bottom:14px}
+
+.how{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;align-items:center;margin-top:clamp(90px,10vw,150px)}
+.steps-wrap{grid-column:1 / span 6}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.step{all:unset;box-sizing:border-box;display:grid;grid-template-columns:52px 1fr;gap:18px;align-items:center;width:100%;padding:18px 22px;border-radius:var(--r-lg);background:var(--paper-2);cursor:pointer;transition:background .2s}
+.step:hover{background:var(--paper-3)}
+.step:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.step[aria-selected="true"]{background:#fff}
+.step h3{font-family:var(--font-heading);font-size:22px;line-height:1.1;letter-spacing:-0.01em}
+.step p{font-size:16px;color:var(--ink-muted);margin-top:6px;line-height:1.5;display:none}
+.step[aria-selected="true"] p{display:block}
+.ring{width:52px;height:52px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .bg{stroke:var(--paper-3)}
+.ring .fg{stroke:var(--red-deep)}
+.ring.done .fg{stroke:var(--green)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;font-weight:800}
+.how-phone{grid-column:8 / span 5;justify-self:center}
+
+/* Tela de celular clara (referência: app de calendário) */
+.phone{width:340px;max-width:100%;background:#f4f3ef;border-radius:44px;padding:16px 16px 14px;color:#141414;font-size:14px;line-height:1.35;outline:10px solid #0f0f0f}
+.ph-status{display:flex;justify-content:space-between;align-items:center;padding:6px 14px 14px;font-size:14px;font-weight:700}
+.ph-status i{display:inline-block;width:22px;height:11px;border:1.5px solid #141414;border-radius:3px;position:relative}
+.ph-status i::after{content:"";position:absolute;inset:1.5px;right:5px;background:#141414;border-radius:1px}
+.ph-title{font-size:24px;font-weight:800;letter-spacing:-0.02em;padding:0 8px}
+.ph-hint{padding:4px 8px 14px;font-size:13px;color:#77746e}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin:14px 0 16px;padding:0 4px}
+.week div{display:grid;justify-items:center;gap:6px;font-size:12px;color:#77746e}
+.week .r{width:30px;height:30px;border-radius:50%;background:#e9e7e1;position:relative}
+.week .r.p{background:conic-gradient(var(--red) var(--v), #fbdadb 0)}
+.week .r.g{background:var(--green)}
+.week .r::after{content:"";position:absolute;inset:4px;border-radius:50%;background:#f4f3ef}
+.week .today span:first-child{background:#e6e4de;color:#141414;padding:1px 7px;border-radius:6px;font-weight:700}
+.week .today span:last-child{color:#141414;font-weight:700}
+.ph-sec{display:flex;justify-content:space-between;align-items:center;padding:0 8px;margin:4px 0 10px}
+.ph-sec b{font-size:17px}
+.ph-sec span{font-size:12px;font-weight:700;background:#e6e4de;padding:4px 9px;border-radius:7px;color:#57524b}
+.card{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;background:#fff;border-radius:16px;padding:12px 14px;margin-bottom:8px}
+.ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#f4f3ef}
+.ic svg{width:20px;height:20px}
+.card b{display:block;font-size:14px}
+.card small{display:block;font-size:12px;color:#77746e;margin-top:2px}
+.chk{width:22px;height:22px;border-radius:50%;border:2px solid #d4d2cc;position:relative;flex:none}
+.chk.on{background:var(--green);border-color:var(--green)}
+.chk.on::after{content:"";position:absolute;left:5px;top:2px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.detail{background:#fff;border-radius:18px;padding:16px;margin-bottom:8px}
+.detail-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
+.detail-top b{font-family:var(--font-data);font-size:12px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:4px 9px;border-radius:7px;white-space:nowrap}
+.tag-g{background:var(--green-soft);color:#1f6e28}
+.tag-a{background:var(--amber-soft);color:#7a4d00}
+.tag-r{background:#fbe1e2;color:#a8141a}
+.tag-n{background:#ecebe6;color:#57524b}
+.detail h4{font-size:18px;font-weight:800;margin-bottom:2px}
+.detail .s{font-size:13px;color:#77746e}
+.tl{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:9px}
+.tl li{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;font-size:13px;color:#6f6b64;transition:color .3s}
+.tl li::before{content:"";width:10px;height:10px;border-radius:50%;background:#e0ded8;transition:background .3s}
+.tl li.on{color:#141414}
+.tl li.on::before{background:var(--green)}
+.tl li.now::before{background:var(--red);box-shadow:0 0 0 4px #fbdadb}
+.tl li span:last-child{font-variant-numeric:tabular-nums;font-size:12px}
+.tabbar{display:flex;align-items:center;gap:10px;margin-top:12px}
+.tabs{flex:1;display:flex;justify-content:space-around;background:#fff;border-radius:999px;padding:7px 6px}
+.tabs span{display:grid;justify-items:center;gap:2px;font-size:11px;color:#77746e;padding:4px 10px;border-radius:999px}
+.tabs span.on{background:#ecebe6;color:#141414;font-weight:700}
+.tabs svg{width:16px;height:16px}
+.plus{width:50px;height:50px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;flex:none}
+.plus svg{width:22px;height:22px}
+
+/* ==========================================================================
+   OS TRÊS APLICATIVOS — painéis grandes (referência: estudos de caso)
+   ========================================================================== */
+.apps{display:grid;gap:18px;margin-top:clamp(56px,6vw,90px)}
+.case{position:relative;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);border-radius:var(--r-lg);overflow:hidden;background:var(--paper-2);min-height:660px}
+.case-copy{padding:clamp(32px,4vw,64px);display:flex;flex-direction:column;position:relative;z-index:2}
+.case-copy h3{font-family:var(--font-heading);font-size:clamp(34px,3.6vw,56px);line-height:.98;letter-spacing:-0.035em}
+.chip{display:inline-block;align-self:flex-start;font-size:13px;font-weight:600;background:var(--paper-3);color:var(--ink);padding:5px 10px;border-radius:6px;margin:22px 0 18px}
+.case-copy .state{font-size:clamp(21px,1.8vw,26px);line-height:1.32;letter-spacing:-0.01em;max-width:28ch}
+.fn{list-style:none;margin:auto 0 0;padding:34px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:16px 24px}
+.fn li{font-size:16px;line-height:1.45;color:var(--ink-muted)}
+.fn b{display:block;color:var(--ink);font-size:16px;margin-bottom:2px}
+.case-media{position:relative;overflow:hidden;background:var(--paper-3);min-height:640px}
+.case-media > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.case-media .fade{position:absolute;inset:0;background:linear-gradient(90deg,var(--paper-2) 0%,rgba(239,236,228,0) 38%)}
+.case-media .ui{position:absolute;z-index:2}
+.inset{position:absolute;z-index:3;right:20px;bottom:20px;width:150px;aspect-ratio:3/4;border-radius:12px;overflow:hidden;margin:0}
+.inset img{width:100%;height:100%;object-fit:cover}
+.inset figcaption{position:absolute;left:8px;right:8px;bottom:8px;font-size:12px;font-weight:700;color:#fff;background:rgba(10,10,10,.72);padding:4px 7px;border-radius:5px}
+.case-dark{background:var(--surface);color:var(--fg)}
+.case-dark .chip{background:var(--raised);color:var(--fg)}
+.case-dark .fn li{color:var(--fg-muted)}
+.case-dark .fn b{color:var(--fg)}
+.case-dark .case-media{background:#0d0d0d}
+.case-dark .case-media .fade{background:linear-gradient(90deg,var(--surface) 0%,rgba(22,22,22,0) 40%)}
+
+.phone.dark{background:#121212;color:#f2f2f2;outline-color:#000}
+.phone.dark .ph-status i{border-color:#f2f2f2}
+.phone.dark .ph-status i::after{background:#f2f2f2}
+.phone.dark .card,.phone.dark .detail{background:#1d1d1d}
+.phone.dark .card small,.phone.dark .detail .s{color:#a5a29c}
+.phone.dark .ic{background:#262626}
+.phone.dark .ph-sec span{background:#2c2c2c;color:#ddd}
+.verdict{font-family:var(--font-heading);font-size:44px;line-height:1;letter-spacing:-0.02em;color:#6fd16a;margin:6px 0}
+.frames{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+.frames img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+
+.dash{width:900px;background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:13px;color:var(--fg);display:grid;grid-template-columns:190px 1fr}
+.dash-side{background:#0d0d0d;border-right:1px solid var(--line);padding:16px 10px}
+.dash-side .brand{padding:0 8px 14px}
+.dash-side .brand img{width:24px;height:24px}
+.dash-side .brand b{font-size:13px}
+.dash-side span{display:block;padding:7px 10px;border-radius:6px;color:var(--fg-muted)}
+.dash-side span.on{background:var(--raised);color:var(--fg);font-weight:600}
+.dash-main{padding:18px}
+.dash-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.dash-top b{font-size:16px}
+.filters{display:flex;gap:6px}
+.filters span{border:1px solid var(--line);border-radius:6px;padding:5px 9px;color:var(--fg-muted)}
+.filters span.on{border-color:var(--red);color:var(--fg)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.kpis div{background:var(--surface);border-radius:8px;padding:10px 12px}
+.kpis small{display:block;color:var(--fg-muted);font-size:13px}
+.kpis b{font-size:22px;font-variant-numeric:tabular-nums}
+.dash-body{display:grid;grid-template-columns:1.4fr 1fr;gap:10px}
+table.q{width:100%;border-collapse:collapse}
+table.q th{text-align:left;color:var(--fg-muted);font-weight:600;padding:7px 8px;border-bottom:1px solid var(--line);font-size:13px}
+table.q td{padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.q tr.sel td{background:var(--raised)}
+table.q .b{font-family:var(--font-data);font-size:12px}
+.bd{display:inline-block;font-size:12px;font-weight:700;padding:3px 7px;border-radius:5px}
+.bd-g{background:rgba(74,175,69,.18);color:#86d882}
+.bd-a{background:rgba(224,138,0,.18);color:#ffbd5a}
+.bd-r{background:rgba(234,26,35,.2);color:#ff7a80}
+.bd-n{background:var(--raised);color:var(--fg-muted)}
+.map{position:relative;background:#121212;border-radius:8px;overflow:hidden;min-height:250px}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;width:12px;height:12px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff}
+
+/* ==========================================================================
+   SITUAÇÕES — linhas: fala do cidadão | o que acontece | seta
+   ========================================================================== */
+.cases-list{margin-top:clamp(48px,5vw,80px)}
+.row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr) auto;gap:32px;align-items:center;padding:30px 0;border-top:1px solid var(--line);text-decoration:none}
+.row:last-child{border-bottom:1px solid var(--line)}
+.row q{font-size:clamp(19px,1.6vw,23px);line-height:1.38;color:#e9e5df}
+.row strong{font-size:clamp(18px,1.45vw,21px);line-height:1.35;font-weight:700;max-width:40ch}
+.row small{display:block;font-weight:400;font-size:15px;color:var(--fg-muted);margin-top:6px}
+.row:hover .arrow-sq{background:var(--red);transform:translateX(4px)}
+
+/* ==========================================================================
+   CONFIANÇA, VALIDAÇÃO, LIXO
+   ========================================================================== */
+.trust{display:grid;grid-template-columns:repeat(12,1fr);gap:18px;align-items:stretch}
+.trust-tile{grid-column:1 / span 5;background:var(--red-deep);color:#fff;border-radius:var(--r-lg);padding:clamp(28px,3vw,44px);display:flex;flex-direction:column;justify-content:space-between;gap:80px;min-height:560px}
+.trust-tile .chip{background:rgba(255,255,255,.18);color:#fff;margin:0}
+.trust-tile h3{font-family:var(--font-heading);font-size:clamp(32px,3.3vw,50px);line-height:1;letter-spacing:-0.03em}
+.trust-tile p{font-size:18px;line-height:1.5;margin-top:18px;max-width:38ch}
+.trust-right{grid-column:6 / span 7;display:grid;grid-template-rows:auto 1fr;gap:18px}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.lv{background:var(--paper-2);border-radius:var(--r-lg);padding:24px}
+.lv .meter{height:8px;border-radius:4px;background:var(--paper-3);overflow:hidden;margin:14px 0 16px}
+.lv .meter i{display:block;height:100%;border-radius:4px}
+.lv h4{font-family:var(--font-heading);font-size:26px;letter-spacing:-0.02em}
+.lv p{font-size:16px;color:var(--ink-muted);line-height:1.5}
+.signals{background:#fff;border-radius:var(--r-lg);padding:clamp(24px,3vw,40px);display:grid;grid-template-columns:1fr 1fr;gap:26px 36px;align-content:start}
+.signals h4{grid-column:1 / -1;font-size:15px;font-weight:700;color:var(--ink-muted)}
+.signals div b{display:block;font-size:19px;margin-bottom:4px}
+.signals div p{font-size:16px;color:var(--ink-muted);line-height:1.5}
+.validate{margin-top:18px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.vl{background:var(--paper-2);border-radius:var(--r-lg);padding:24px;display:flex;flex-direction:column;gap:10px;min-height:210px}
+.vl .lvl{display:flex;gap:4px}
+.vl .lvl i{width:22px;height:6px;border-radius:3px;background:var(--paper-3)}
+.vl .lvl i.on{background:var(--ink)}
+.vl b{font-size:19px;margin-top:auto}
+.vl p{font-size:16px;color:var(--ink-muted);line-height:1.5}
+.vl.first{background:var(--ink);color:var(--paper)}
+.vl.first p{color:#cfc9bf}
+.vl.first .lvl i{background:#3a3532}
+.waste{display:grid;grid-template-columns:repeat(12,1fr);gap:18px;margin-top:18px}
+.waste figure{grid-column:1 / span 7;margin:0;position:relative;border-radius:var(--r-lg);overflow:hidden;min-height:480px}
+.waste figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.waste figcaption{position:absolute;left:16px;bottom:16px;font-size:13px;color:#fff;background:rgba(10,10,10,.72);padding:6px 10px;border-radius:6px}
+.waste-card{grid-column:8 / span 5;background:#fff;border-radius:var(--r-lg);padding:clamp(24px,3vw,40px)}
+.waste-card h3{font-family:var(--font-heading);font-size:clamp(28px,2.6vw,40px);line-height:1;letter-spacing:-0.03em}
+.waste-card > p{font-size:17px;color:var(--ink-muted);margin:14px 0 26px}
+.wsteps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.wsteps li{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;background:var(--paper)}
+.wsteps b{font-size:16px}
+.wsteps span:last-child{font-size:13px;color:var(--ink-muted);font-variant-numeric:tabular-nums}
+
+/* ==========================================================================
+   IA — grade escura de módulos com mini visualizações (referência: curadoria)
+   ========================================================================== */
+.ai{background-color:var(--bg);background-image:var(--noise)}
+.ai-head{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;align-items:end}
+.ai-head > div{grid-column:1 / span 7}
+.ai-head > p{grid-column:9 / span 4;font-size:17px;color:var(--fg-muted)}
+.grid9{margin-top:clamp(48px,5vw,80px);display:grid;grid-template-columns:repeat(4,1fr);border-radius:var(--r-lg);overflow:hidden;background:var(--line);gap:1px}
+.cell{background:#0e0e0e;padding:22px;display:flex;flex-direction:column;min-height:310px;transition:background .2s}
+.cell:hover{background:#151515}
+.viz{flex:1;display:grid;place-items:center;padding:16px 0}
+.viz svg{width:100%;max-width:200px;height:130px;overflow:visible}
+.cell-foot{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.cell-foot b{font-size:17px;font-weight:700}
+.cell-foot span{font-family:var(--font-data);font-size:13px;color:var(--fg-muted);white-space:nowrap}
+.cell p{font-size:16px;color:var(--fg-muted);line-height:1.5;margin-top:6px}
+.cell.zero{background:var(--red-deep)}
+.cell.zero:hover{background:#c4161c}
+.cell.zero .big{font-family:var(--font-heading);font-size:clamp(90px,8vw,130px);line-height:.9;letter-spacing:-0.05em}
+.cell.zero p,.cell.zero .cell-foot span{color:#fff}
+.ai-notes{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.ai-note{background:var(--surface);border-radius:var(--r-lg);padding:28px}
+.ai-note b{display:block;font-size:19px;margin-bottom:8px}
+.ai-note p{font-size:16px;color:var(--fg-muted);line-height:1.55}
+@keyframes scan{0%,100%{transform:translateY(0)}50%{transform:translateY(96px)}}
+@keyframes bar{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+@keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes rise{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-70px);opacity:0}}
+@keyframes grow{0%{transform:scaleX(.2)}60%,100%{transform:scaleX(1)}}
+@keyframes fillsq{0%,30%{fill:#2a2a2a}45%,100%{fill:#fdfcfc}}
+.a-scan{animation:scan 3.2s ease-in-out infinite}
+.a-bar{transform-box:fill-box;transform-origin:bottom;animation:bar 1.1s ease-in-out infinite}
+.a-blink{animation:blink 1.6s ease-in-out infinite}
+.a-rise{animation:rise 2.4s ease-out infinite}
+.a-grow{transform-box:fill-box;transform-origin:left;animation:grow 2.8s var(--ease) infinite alternate}
+.a-sq{animation:fillsq 4s steps(1) infinite}
+
+/* ==========================================================================
+   PROTEÇÃO À MULHER
+   ========================================================================== */
+.prot-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px;margin-top:clamp(48px,5vw,80px)}
+.prot-main{grid-column:1 / span 5;background:var(--surface);border-radius:var(--r-lg);padding:clamp(28px,3vw,44px);display:flex;flex-direction:column;align-items:flex-start}
+.hold{position:relative;width:200px;height:200px;margin:10px auto 34px;display:grid;place-items:center}
+.hold svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.hold-btn{width:140px;height:140px;border-radius:50%;background:var(--red);display:grid;place-items:center;text-align:center;font-weight:800;font-size:15px;line-height:1.2;color:#fff}
+.hold-btn span{display:block;font-family:var(--font-heading);font-weight:400;font-size:28px;letter-spacing:-0.02em}
+.prot-main h3{font-family:var(--font-heading);font-size:clamp(28px,2.6vw,38px);line-height:1;letter-spacing:-0.03em}
+.prot-main p{font-size:17px;color:var(--fg-muted);margin-top:14px;line-height:1.55}
+.prot-list{grid-column:6 / span 7;display:grid;grid-template-columns:1fr 1fr;gap:18px;align-content:start}
+.pi{background:var(--surface);border-radius:var(--r-lg);padding:26px;display:flex;flex-direction:column;gap:10px}
+.pi .k{font-family:var(--font-heading);font-size:clamp(34px,3vw,48px);line-height:.95;letter-spacing:-0.03em;color:var(--red-text)}
+.pi b{font-size:18px}
+.pi p{font-size:16px;color:var(--fg-muted);line-height:1.55}
+.prot-foot{grid-column:1 / -1;font-size:15px;color:var(--fg-muted);padding-top:6px}
+
+/* ==========================================================================
+   PRIVACIDADE
+   ========================================================================== */
+.priv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:clamp(48px,5vw,80px)}
+.pv{background:var(--paper-2);border-radius:var(--r-lg);padding:28px;min-height:230px;display:flex;flex-direction:column;justify-content:flex-end}
+.pv:nth-child(3n+2){background:var(--paper-3)}
+.pv:nth-child(5){background:var(--ink);color:var(--paper)}
+.pv:nth-child(5) p{color:#cfc9bf}
+.pv svg{width:30px;height:30px;margin-bottom:auto;color:var(--red-deep)}
+.pv b{font-family:var(--font-heading);font-weight:400;font-size:24px;line-height:1.05;letter-spacing:-0.02em;margin-bottom:10px}
+.pv p{font-size:16px;color:var(--ink-muted);line-height:1.55}
+.priv-split{display:grid;grid-template-columns:repeat(12,1fr);gap:18px;margin-top:18px}
+.data-card{grid-column:1 / span 7;background:#fff;border-radius:var(--r-lg);padding:clamp(24px,3vw,40px)}
+.data-card h3,.del-card h3,.perm-card h3{font-family:var(--font-heading);font-size:clamp(26px,2.4vw,36px);line-height:1;letter-spacing:-0.03em;margin-bottom:24px}
+table.dt{width:100%;border-collapse:collapse;font-size:16px}
+table.dt th{text-align:left;font-size:13px;font-weight:700;color:var(--ink-muted);padding:0 12px 12px 0}
+table.dt td{padding:14px 12px 14px 0;border-top:1px solid var(--paper-line);vertical-align:top;line-height:1.45}
+table.dt td:first-child{font-weight:700;width:34%}
+table.dt td:not(:first-child){color:var(--ink-muted)}
+.del-card{grid-column:8 / span 5;background:var(--ink);color:var(--paper);border-radius:var(--r-lg);padding:clamp(24px,3vw,40px);display:flex;flex-direction:column}
+.del-card ul{list-style:none;margin:0 0 30px;padding:0;display:grid;gap:18px}
+.del-card b{display:block;font-size:17px;margin-bottom:3px}
+.del-card span{font-size:16px;color:#cfc9bf;line-height:1.5}
+.del-card .btn{margin-top:auto;align-self:flex-start;background:var(--paper);color:var(--ink)}
+.del-card .btn:hover{background:#fff}
+.perm-card{grid-column:1 / -1;background:var(--paper-2);border-radius:var(--r-lg);padding:clamp(24px,3vw,40px)}
+.perm-card > p{font-size:17px;color:var(--ink-muted);max-width:70ch;margin:-10px 0 26px}
+.perm{display:grid;grid-template-columns:2.2fr 1fr 1fr 1fr}
+.perm > div{padding:13px 14px;font-size:15px;border-top:1px solid var(--paper-line)}
+.perm .h{font-weight:700;font-size:14px;color:var(--ink-muted);border-top:0}
+.perm .c1{background:#fff}
+.perm .h.c1{border-radius:10px 10px 0 0}
+.perm .last{border-radius:0 0 10px 10px}
+.perm .y{font-weight:700;color:var(--ink)}
+.perm .n{color:#8a847a}
+
+/* ==========================================================================
+   DÚVIDAS
+   ========================================================================== */
+.faq-list{list-style:none;margin:clamp(48px,5vw,80px) 0 0;padding:0}
+.faq-list li{border-top:1px solid var(--line)}
+.faq-list li:last-child{border-bottom:1px solid var(--line)}
+.faq-list button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;width:100%;padding:24px 0;cursor:pointer;font-size:clamp(19px,1.6vw,23px);line-height:1.35}
+.faq-list button:focus-visible{outline:3px solid var(--red);outline-offset:4px}
+.faq-list button .arrow-sq{transition:transform .25s var(--ease),background .15s}
+.faq-list button:hover .arrow-sq{background:var(--red)}
+.faq-list button[aria-expanded="true"] .arrow-sq{transform:rotate(90deg);background:var(--red)}
+.faq-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s var(--ease)}
+.faq-a > div{overflow:hidden}
+.faq-a p{font-size:18px;line-height:1.6;color:var(--fg-muted);max-width:68ch;padding:0 0 28px}
+li.open .faq-a{grid-template-rows:1fr}
+
+/* ==========================================================================
+   CTA (vermelho) + RODAPÉ
+   ========================================================================== */
+.cta{position:relative;background:var(--red);color:#fff;text-align:center;padding:clamp(110px,12vw,180px) 0 0;overflow:hidden}
+.cta::after{content:"";position:absolute;right:0;top:0;width:44%;height:60%;background-image:radial-gradient(rgba(10,10,10,.45) 1.4px,transparent 1.6px);background-size:22px 22px;-webkit-mask-image:linear-gradient(225deg,#000 20%,transparent 75%);mask-image:linear-gradient(225deg,#000 20%,transparent 75%);pointer-events:none}
+.cta h2{font-family:var(--font-heading);font-size:clamp(40px,6vw,96px);line-height:.95;letter-spacing:-0.04em;position:relative;z-index:1}
+.cta h2 .dk{color:var(--bg)}
+.cta-p{font-size:clamp(18px,1.5vw,21px);margin:24px auto 0;max-width:46ch;position:relative;z-index:1}
+.stores{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:40px;position:relative;z-index:1}
+.store{display:inline-flex;align-items:center;gap:12px;background:var(--bg);color:#fff;text-decoration:none;padding:12px 22px 12px 18px;border-radius:12px;min-height:58px;transition:transform .2s var(--ease),background .15s}
+.store:hover{background:#000;transform:translateY(-3px)}
+.store svg{width:24px;height:24px}
+.store small{display:block;font-size:13px;color:#c9c9c9;line-height:1.1;text-align:left}
+.store b{display:block;font-size:17px;line-height:1.15;text-align:left}
+.sos{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:clamp(70px,7vw,110px);position:relative;z-index:1;text-align:left}
+.sos div{background:rgba(10,10,10,.2);border-radius:12px;padding:18px 20px}
+.sos b{display:block;font-family:var(--font-heading);font-weight:400;font-size:clamp(32px,3vw,46px);line-height:1;letter-spacing:-0.02em}
+.sos span{font-size:15px}
+.sos-note{font-size:15px;margin-top:16px;text-align:left;position:relative;z-index:1}
+.ticks{display:flex;align-items:flex-end;gap:12px;height:64px;margin-top:70px;padding-left:var(--margin);position:relative;z-index:1}
+.ticks i{width:2px;background:var(--bg);display:block}
+
+.foot{background-color:var(--bg);background-image:var(--noise),radial-gradient(60% 70% at 85% 100%,rgba(234,26,35,.32),rgba(234,26,35,0) 70%);padding:clamp(80px,8vw,120px) 0 32px}
+.foot-word{font-family:var(--font-heading);font-size:clamp(64px,10vw,170px);line-height:.86;letter-spacing:-0.05em;color:var(--red)}
+.foot-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;margin-top:clamp(56px,6vw,90px)}
+.foot-nav{grid-column:1 / span 5;display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;align-content:start}
+.foot-label{grid-column:1 / -1;font-size:14px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-muted);margin-bottom:8px}
+.foot-nav a{font-size:17px;text-decoration:none;font-weight:500;transition:color .15s}
+.foot-nav a:hover{color:var(--red-text)}
+.lookup{grid-column:7 / span 6}
+.lookup form{display:flex;align-items:center;gap:10px;background:var(--paper);border-radius:999px;padding:6px 6px 6px 24px}
+.lookup input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:17px;color:var(--ink);padding:12px 0;outline:none}
+.lookup input::placeholder{color:#8a857c}
+.lookup button{width:48px;height:48px;border-radius:50%;border:0;background:var(--red);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none;transition:background .15s,transform .2s var(--ease)}
+.lookup button:hover{background:var(--red-hover);transform:rotate(45deg)}
+.lookup button svg{width:20px;height:20px}
+.lookup form:focus-within{outline:3px solid var(--red);outline-offset:3px}
+.lookup-msg{font-size:15px;color:var(--fg-muted);margin-top:12px;min-height:1.5em}
+.lookup-msg a{color:var(--fg)}
+.foot-bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-top:clamp(60px,6vw,96px);font-size:14px;color:var(--fg-muted)}
+.foot-bottom nav{display:flex;gap:22px;flex-wrap:wrap}
+.foot-bottom a{text-decoration:none;color:var(--fg-muted)}
+.foot-bottom a:hover{color:var(--fg)}
+.credits{font-size:13px;color:#8d8983;margin-top:22px;line-height:1.6}
+.credits a{color:#8d8983}
+
+/* ==========================================================================
+   MOVIMENTO
+   ========================================================================== */
+.js .rv{opacity:0;transform:translateY(26px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.js .rv.in{opacity:1;transform:none}
+.js .hero h1 .line > span{transform:translateY(108%);transition:transform 1s var(--ease)}
+.js .hero h1 .line:nth-child(2) > span{transition-delay:.12s}
+.js .hero.ready h1 .line > span{transform:none}
+.js .hero .fu{opacity:0;transform:translateY(16px);transition:opacity .8s var(--ease) .55s,transform .8s var(--ease) .55s}
+.js .hero.ready .fu{opacity:1;transform:none}
+.js .stage{opacity:0;transform:translateY(24px);transition:opacity 1s var(--ease) .3s,transform 1.2s var(--ease) .3s}
+.js .hero.ready .stage{opacity:1;transform:none}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .js .rv,.js .hero h1 .line > span,.js .hero .fu,.js .stage{opacity:1!important;transform:none!important;transition:none!important}
+  .a-scan,.a-bar,.a-blink,.a-rise,.a-grow,.a-sq,.hero-pill i,.ticket-steps span.now::before{animation:none!important}
+}
+
+/* ==========================================================================
+   RESPONSIVO
+   ========================================================================== */
+@media (max-width:1180px){
+  .nav ul{display:none}
+  .hero-grid{grid-template-columns:1fr}
+  .hero h1{font-size:clamp(40px,8vw,84px)}
+  .stage-frame{height:auto;aspect-ratio:16/10;min-height:0}
+  .ticket{left:20px}
+  .about-left,.about-right{grid-column:1 / -1}
+  .about-right{margin-top:48px}
+  .steps-wrap,.how-phone{grid-column:1 / -1}
+  .how-phone{margin-top:48px}
+  .case{grid-template-columns:1fr;min-height:0}
+  .case-media{min-height:600px}
+  .case-media .fade{background:linear-gradient(180deg,var(--paper-2) 0%,rgba(239,236,228,0) 25%)}
+  .case-dark .case-media .fade{background:linear-gradient(180deg,var(--surface) 0%,rgba(22,22,22,0) 25%)}
+  .trust-tile,.trust-right{grid-column:1 / -1}
+  .trust-tile{min-height:420px}
+  .validate{grid-template-columns:1fr 1fr}
+  .waste figure,.waste-card{grid-column:1 / -1}
+  .ai-head > div,.ai-head > p{grid-column:1 / -1}
+  .grid9{grid-template-columns:repeat(2,1fr)}
+  .prot-main,.prot-list{grid-column:1 / -1}
+  .priv-grid{grid-template-columns:1fr 1fr}
+  .data-card,.del-card{grid-column:1 / -1}
+  .sos{grid-template-columns:repeat(3,1fr)}
+  .foot-nav,.lookup{grid-column:1 / -1}
+  .lookup{margin-top:24px}
+}
+@media (max-width:720px){
+  body{font-size:16px}
+  .nav .wrap{height:76px}
+  .brand img{width:34px;height:34px}
+  .brand b{font-size:16px}
+  .nav .btn{min-height:44px;padding:0 16px;font-size:14px}
+  .hero{min-height:auto;padding:118px 0 56px;display:block}
+  .hero h1{font-size:9vw}
+  .hero-actions .btn{width:100%;justify-content:center}
+  .hero-pill{margin-top:28px}
+  .hero-orgs{margin-top:36px}
+  .stage-frame{aspect-ratio:4/5}
+  .ticket{position:relative;left:auto;bottom:auto;width:auto;margin:-96px 12px 0;padding:14px}
+  .ticket h2{font-size:21px;margin:8px 0 10px}
+  .stage-tabs{grid-template-columns:1fr 1fr}
+  .router-stage{min-height:auto;padding:80px 0 0}
+  .giant{top:0;transform:none;font-size:21vw}
+  .links{display:none}
+  .panel{padding:14px;width:calc(100% - 32px)}
+  .opt{padding:12px 14px;font-size:15px}
+  .result .to{font-size:22px}
+  .phone{width:100%;max-width:330px;border-radius:38px}
+  .case-copy{padding:28px 22px}
+  .fn{grid-template-columns:1fr}
+  .case-media{min-height:560px}
+  .case-media .ui{left:50%!important;transform:translateX(-50%);top:32px!important}
+  .case-media .ui .dash{width:640px}
+  #painel .case-media .ui{left:20px!important;transform:none}
+  .inset{display:none}
+  .row{grid-template-columns:1fr auto;gap:12px 18px;padding:24px 0}
+  .row q{grid-column:1 / -1}
+  .levels{grid-template-columns:1fr}
+  .signals{grid-template-columns:1fr}
+  .validate{grid-template-columns:1fr}
+  .waste figure{min-height:300px}
+  .grid9{grid-template-columns:1fr}
+  .cell{min-height:260px}
+  .ai-notes{grid-template-columns:1fr}
+  .prot-list{grid-template-columns:1fr}
+  .priv-grid{grid-template-columns:1fr}
+  .perm{grid-template-columns:1.5fr 1fr 1fr 1fr}
+  .perm > div{padding:11px 6px;font-size:13px}
+  table.dt thead{display:none}
+  table.dt,table.dt tbody,table.dt tr,table.dt td{display:block;width:100%!important}
+  table.dt tr{padding:14px 0;border-top:1px solid var(--paper-line)}
+  table.dt td{border:0;padding:2px 0}
+  table.dt td[data-h]::before{content:attr(data-h) ": ";font-weight:700;color:var(--ink)}
+  .sos{grid-template-columns:1fr 1fr}
+  .ticks{gap:8px}
+}
+</style>
+</head>
+<body>
+<a class="sr-only" href="#conteudo">Pular para o conteúdo</a>
+
+<!-- ============================== NAV ============================== -->
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#topo" aria-label="Alerta Cidadão, início">
+      <img src="../src/assets/img/logo.svg" alt="" width="40" height="40">
+      <b>Alerta<br>Cidadão<span class="dot">.</span></b>
+    </a>
+    <nav aria-label="Principal">
+      <ul>
+        <li><a href="#como-funciona">Como funciona</a></li>
+        <li><a href="#aplicativos">Aplicativos</a></li>
+        <li><a href="#ia">Inteligência artificial</a></li>
+        <li><a href="#protecao">Proteção à mulher</a></li>
+        <li><a href="#privacidade">Privacidade</a></li>
+        <li><a href="#duvidas">Dúvidas</a></li>
+      </ul>
+    </nav>
+    <a class="btn" href="#baixar">Baixar o app</a>
+  </div>
+</header>
+
+<main id="conteudo">
+
+<!-- ============================== HERO ============================== -->
+<section class="hero" id="topo">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <h1 aria-label="Viu o problema? A cidade resolve.">
+        <span class="line"><span>Viu o problema?</span></span>
+        <span class="line"><span>A cidade resolve.</span></span>
+      </h1>
+      <p class="hero-sub fu">O Alerta Cidadão leva sua ocorrência, com foto, vídeo e localização, direto ao órgão responsável.</p>
+      <div class="hero-actions fu">
+        <a class="btn" href="#baixar">Baixar o app
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-soft" href="#para-onde">Para onde vai o meu chamado?</a>
+      </div>
+      <p class="hero-pill fu"><i aria-hidden="true"></i>Pode usar sem cadastro. Emergência nunca é bloqueada.</p>
+      <p class="hero-orgs fu"><span><b>5</b>órgãos conectados:</span><span>Bombeiros</span><span>SAMU</span><span>Defesa Civil</span><span>Guarda</span><span>Prefeitura</span></p>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="stage-frame">
+        <img class="on" src="../src/assets/img/entrega-de-ambulancias-do-samu.jpg" alt="Ambulâncias do SAMU" width="1920" height="1280">
+        <img src="../src/assets/img/corpo-de-bombeiros-voluntarios-de-joinville-brasil.jpg" alt="Quartel do Corpo de Bombeiros" width="1920" height="1440" loading="lazy">
+        <img src="../src/assets/img/viatura-da-guarda-municipal-de-maraba.jpg" alt="Viatura da Guarda Municipal" width="1920" height="1440" loading="lazy">
+        <img src="../src/assets/img/rioacari.jpg" alt="Rio urbano com lixo acumulado nas margens" width="1920" height="1277" loading="lazy">
+        <span class="stage-place" id="st-place">SAMU</span>
+      </div>
+      <div class="ticket" aria-live="polite">
+        <div class="ticket-top"><span id="st-proto">CHM-2026-004817</span><span class="tag tag-r swap" id="st-tag">Emergência</span></div>
+        <h2 class="swap" id="st-type">Pessoa ferida</h2>
+        <div class="ticket-to">
+          <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          <span class="swap"><small>Encaminhado para</small><b id="st-to">SAMU</b></span>
+        </div>
+        <div class="ticket-steps"><span class="done">Recebido</span><span class="done">Encaminhado</span><span class="now">A caminho</span></div>
+      </div>
+      <div class="stage-tabs" role="tablist" aria-label="Tipos de chamado">
+        <button role="tab" aria-selected="true">Pessoa ferida<i></i></button>
+        <button role="tab" aria-selected="false">Incêndio<i></i></button>
+        <button role="tab" aria-selected="false">Violência<i></i></button>
+        <button role="tab" aria-selected="false">Lixo acumulado<i></i></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PARA ONDE VAI ============================== -->
+<section class="router" id="para-onde">
+  <div class="router-head rv">
+    <h2 class="title">Cada caso tem<br><span class="red">um destino certo.</span></h2>
+    <p class="sub">Você não precisa saber a quem ligar. Escolha o que está acontecendo e veja para onde o chamado vai.</p>
+  </div>
+  <div class="router-stage">
+    <div class="giant" aria-hidden="true">Para onde?</div>
+    <div class="links" aria-hidden="true">
+      <span style="left:4%;top:18%;width:9%;transform:rotate(4deg)"></span>
+      <span style="left:62%;top:10%;width:14%;transform:rotate(-12deg)"></span>
+      <span style="left:83%;top:30%;width:12%;transform:rotate(3deg)"></span>
+      <span style="left:30%;top:8%;width:4%;transform:rotate(-70deg)"></span>
+      <span style="left:8%;top:84%;width:7%;transform:rotate(-2deg)"></span>
+      <span style="left:78%;top:82%;width:9%;transform:rotate(-30deg)"></span>
+    </div>
+    <div class="panel" data-ui role="group" aria-label="Escolha o tipo de ocorrência">
+      <div class="panel-top"><b>Novo chamado</b><span>O que está acontecendo?</span></div>
+      <div class="opts" id="opts">
+        <button class="opt" type="button" data-k="incendio" aria-pressed="false">Incêndio <span class="em">Emergência</span></button>
+        <button class="opt" type="button" data-k="enchente" aria-pressed="true">Enchente ou alagamento <small>Chamado</small></button>
+        <button class="opt" type="button" data-k="ferido" aria-pressed="false">Pessoa ferida <span class="em">Emergência</span></button>
+        <button class="opt" type="button" data-k="crime" aria-pressed="false">Crime ou violência <small>Chamado</small></button>
+        <button class="opt" type="button" data-k="buraco" aria-pressed="false">Buraco, poste apagado, árvore caída <small>Chamado</small></button>
+        <button class="opt" type="button" data-k="lixo" aria-pressed="false">Lixo acumulado <small>Chamado</small></button>
+        <button class="opt" type="button" data-k="outros" aria-pressed="false">Outro problema <small>Chamado</small></button>
+      </div>
+      <div class="result" id="result" aria-live="polite">
+        <div>
+          <span class="proto" id="r-proto">CHM-2026-004817</span>
+          <p class="to" id="r-to">Defesa Civil</p>
+        </div>
+        <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        <p class="note" id="r-note">Encaminhado automaticamente pela regra do tipo de chamado.</p>
+      </div>
+    </div>
+  </div>
+  <p class="router-note">Destinos de exemplo. Cada órgão e cada regra são configurados pela administração da plataforma.</p>
+</section>
+
+<!-- ============================== O QUE É + COMO FUNCIONA ============================== -->
+<section class="sec paper" id="como-funciona">
+  <div class="wrap">
+    <div class="about-grid">
+      <div class="about-left rv">
+        <span class="kicker">// O que é</span>
+        <h2 class="title">Um canal direto<br><span class="red">com a cidade.</span></h2>
+        <p class="lead">O Alerta Cidadão recebe <strong>ocorrências públicas</strong> enviadas por cidadãos, com foto, vídeo e localização, e <strong>encaminha cada uma ao órgão responsável</strong>, com apoio de inteligência artificial e revisão humana.</p>
+      </div>
+      <div class="about-right rv">
+        <p class="who-title">Quem usa o sistema</p>
+        <ul class="who">
+          <li><b>Cidadão sem cadastro</b><span>App do cidadão</span><p>Qualquer pessoa. Pode abrir chamados e emergências.</p></li>
+          <li><b>Cidadão cadastrado</b><span>App do cidadão</span><p>Pode validar e-mail, telefone e documento, o que dá mais confiança aos chamados.</p></li>
+          <li><b>Guarda em campo</b><span>App da guarda</span><p>Cadastrado pelo administrador. Recebe despachos e verifica cenas por vídeo.</p></li>
+          <li><b>Equipe de órgão</b><span>Painel, no navegador</span><p>Gestor ou atendente. Vê só os chamados do próprio órgão.</p></li>
+          <li><b>Administrador geral</b><span>Painel, no navegador</span><p>Gerencia órgãos, regras, usuários e permissões.</p></li>
+          <li><b>Rede de apoio</b><span>SMS e link</span><p>Pessoa de confiança indicada por uma vítima com medida protetiva. Não tem conta.</p></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="how">
+      <div class="steps-wrap rv">
+        <span class="kicker">// Como funciona</span>
+        <h2 class="title" style="margin-bottom:40px">Do celular<br><span class="red">ao órgão certo.</span></h2>
+        <ol class="steps" id="steps" role="tablist" aria-label="Etapas de um chamado">
+          <li><button class="step" type="button" role="tab" aria-selected="true">
+            <span class="ring" aria-hidden="true"><svg viewBox="0 0 52 52"><circle class="bg" cx="26" cy="26" r="22" fill="none" stroke-width="5"/><circle class="fg" cx="26" cy="26" r="22" fill="none" stroke-width="5" stroke-linecap="round" stroke-dasharray="138.2" stroke-dashoffset="103.6"/></svg><b>1</b></span>
+            <span><h3>Você registra</h3><p>Tipo, descrição, foto ou vídeo da câmera do app ou da galeria, localização e, se quiser, um telefone para retorno. O protocolo sai na hora.</p></span></button></li>
+          <li><button class="step" type="button" role="tab" aria-selected="false">
+            <span class="ring" aria-hidden="true"><svg viewBox="0 0 52 52"><circle class="bg" cx="26" cy="26" r="22" fill="none" stroke-width="5"/><circle class="fg" cx="26" cy="26" r="22" fill="none" stroke-width="5" stroke-linecap="round" stroke-dasharray="138.2" stroke-dashoffset="69.1"/></svg><b>2</b></span>
+            <span><h3>O sistema avalia</h3><p>O chamado recebe uma pontuação de confiança, alta, média ou baixa, que ajuda os órgãos a priorizar e a filtrar abusos.</p></span></button></li>
+          <li><button class="step" type="button" role="tab" aria-selected="false">
+            <span class="ring" aria-hidden="true"><svg viewBox="0 0 52 52"><circle class="bg" cx="26" cy="26" r="22" fill="none" stroke-width="5"/><circle class="fg" cx="26" cy="26" r="22" fill="none" stroke-width="5" stroke-linecap="round" stroke-dasharray="138.2" stroke-dashoffset="34.5"/></svg><b>3</b></span>
+            <span><h3>Vai ao órgão certo</h3><p>O tipo define o destino. Se o órgão estiver inativo ou o tipo for "Outros", uma pessoa faz a triagem manual.</p></span></button></li>
+          <li><button class="step" type="button" role="tab" aria-selected="false">
+            <span class="ring done" aria-hidden="true"><svg viewBox="0 0 52 52"><circle class="bg" cx="26" cy="26" r="22" fill="none" stroke-width="5"/><circle class="fg" cx="26" cy="26" r="22" fill="none" stroke-width="5" stroke-linecap="round" stroke-dasharray="138.2" stroke-dashoffset="0"/></svg><b>4</b></span>
+            <span><h3>Você acompanha</h3><p>Em Meus protocolos, cada etapa aparece com data e hora. As anotações internas das equipes não aparecem para o cidadão.</p></span></button></li>
+        </ol>
+      </div>
+      <div class="how-phone rv">
+        <div class="phone" data-ui role="tabpanel" aria-label="Tela Meus protocolos do app do cidadão">
+          <div class="ph-status"><span>9:41</span><i aria-hidden="true"></i></div>
+          <p class="ph-title">Meus protocolos</p>
+          <div class="week" aria-hidden="true">
+            <div><span>S</span><span class="r g"></span><span>30</span></div>
+            <div><span>T</span><span class="r"></span><span>1</span></div>
+            <div><span>Q</span><span class="r p" style="--v:60%"></span><span>2</span></div>
+            <div><span>Q</span><span class="r"></span><span>3</span></div>
+            <div class="today"><span>S</span><span class="r p" id="wk-ring" style="--v:25%"></span><span>5</span></div>
+            <div><span>S</span><span class="r"></span><span>6</span></div>
+            <div><span>D</span><span class="r"></span><span>7</span></div>
+          </div>
+          <div class="detail">
+            <div class="detail-top"><b>CHM-2026-004817</b><span class="tag tag-n" id="ph-tag">Recebido</span></div>
+            <h4>Enchente</h4>
+            <p class="s" id="ph-sub">Rua alagada, água na altura do joelho</p>
+            <ul class="tl" id="ph-tl">
+              <li class="on now"><span>Recebido</span><span>14:02</span></li>
+              <li><span>Confiança avaliada</span><span>14:02</span></li>
+              <li><span>Encaminhado à Defesa Civil</span><span>14:03</span></li>
+              <li><span>Equipe a caminho</span><span>14:20</span></li>
+              <li><span>Concluído</span><span>16:45</span></li>
+            </ul>
+          </div>
+          <div class="ph-sec"><b>Anteriores</b><span>2 chamados</span></div>
+          <div class="card">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#a86a00" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M8 13c1.5-2 6.5-2 8 0"/></svg></span>
+            <span><b>Buraco na rua</b><small>Prefeitura · 28 nov</small></span><span class="tag tag-a">Em atendimento</span>
+          </div>
+          <div class="tabbar" aria-hidden="true">
+            <div class="tabs">
+              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11l8-7 8 7v9H4z"/></svg>Início</span>
+              <span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6"/></svg>Protocolos</span>
+              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg>Conta</span>
+            </div>
+            <span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== APLICATIVOS ============================== -->
+<section class="sec paper" id="aplicativos" style="padding-top:0">
+  <div class="wrap">
+    <div class="rv">
+      <span class="kicker">// Os aplicativos</span>
+      <h2 class="title">Três ferramentas,<br><span class="red">um só atendimento.</span></h2>
+      <p class="sub">O cidadão registra pelo celular, a guarda atende em campo e cada órgão trabalha seus chamados no painel.</p>
+    </div>
+
+    <div class="apps">
+      <article class="case rv" id="app-cidadao">
+        <div class="case-copy">
+          <h3>App do<br>cidadão</h3>
+          <span class="chip">Para qualquer pessoa</span>
+          <p class="state">Abrir um chamado leva menos de um minuto, com ou sem conta. E dá para acompanhar tudo pelo protocolo.</p>
+          <ul class="fn">
+            <li><b>Entrada</b>Usar sem conta, entrar ou criar conta.</li>
+            <li><b>Novo chamado</b>Tipo, descrição, foto ou vídeo, localização e telefone opcional.</li>
+            <li><b>Emergência</b>Pessoa ferida, acidente grave, incêndio, violência, risco de morte, desabamento.</li>
+            <li><b>Meus protocolos</b>Status e histórico público de cada chamado.</li>
+            <li><b>Rastreio do lixo</b>Cada etapa da coleta até o destino final.</li>
+            <li><b>Minha conta</b>Validações e exclusão da conta com senha.</li>
+          </ul>
+        </div>
+        <div class="case-media">
+          <img src="../src/assets/img/rioacari.jpg" alt="" loading="lazy" style="filter:saturate(.8)">
+          <div class="fade"></div>
+          <div class="ui" style="left:12%;top:56px">
+            <div class="phone" data-ui aria-label="Tela de emergência do app do cidadão">
+              <div class="ph-status"><span>9:41</span><i aria-hidden="true"></i></div>
+              <p class="ph-title">Emergência</p>
+              <p class="ph-hint">Escolha o tipo. Funciona mesmo sem GPS.</p>
+              <div class="card"><span class="ic" style="background:#fbe1e2"><svg viewBox="0 0 24 24" fill="none" stroke="#d31920" stroke-width="2" stroke-linecap="round"><path d="M12 3c3 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3 0-5 0-7z"/></svg></span><span><b>Incêndio</b><small>Corpo de Bombeiros</small></span><span class="chk"></span></div>
+              <div class="card"><span class="ic" style="background:#fbe1e2"><svg viewBox="0 0 24 24" fill="none" stroke="#d31920" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span><b>Pessoa ferida</b><small>SAMU</small></span><span class="chk on"></span></div>
+              <div class="card"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#57524b" stroke-width="2" stroke-linecap="round"><path d="M3 17h18M6 17V9l6-4 6 4v8"/></svg></span><span><b>Desabamento</b><small>Defesa Civil</small></span><span class="chk"></span></div>
+              <div class="card"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#57524b" stroke-width="2" stroke-linecap="round"><circle cx="7" cy="16" r="3"/><circle cx="17" cy="16" r="3"/><path d="M4 12l3-5h9l4 5"/></svg></span><span><b>Acidente grave</b><small>SAMU</small></span><span class="chk"></span></div>
+              <div class="tabbar" aria-hidden="true"><div class="tabs"><span>Início</span><span class="on">Novo</span><span>Conta</span></div><span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+            </div>
+          </div>
+          <figure class="inset"><img src="../src/assets/img/entrega-de-ambulancias-do-samu.jpg" alt="Ambulância do SAMU" loading="lazy"><figcaption>Vai ao SAMU</figcaption></figure>
+        </div>
+      </article>
+
+      <article class="case case-dark rv" id="app-guarda">
+        <div class="case-copy">
+          <h3>App da<br>guarda</h3>
+          <span class="chip">Agentes de campo</span>
+          <p class="state">O guarda recebe o chamado despachado com mídia e localização, e pode verificar a cena por vídeo.</p>
+          <ul class="fn">
+            <li><b>Atendimentos</b>Chamados despachados, com aviso a cada novo despacho.</li>
+            <li><b>Verificação por vídeo</b>Resultado <em>match</em> (procurado ou placa procurada) ou <em>clear</em>. Não vira chamado público.</li>
+            <li><b>Coleta de lixo</b>Registro de cada etapa com GPS, observação e foto.</li>
+            <li><b>Proteção</b>Vê a posição da vítima só no despacho de socorro, com registro de acesso.</li>
+            <li><b>Histórico</b>Verificações anteriores e seus resultados.</li>
+            <li><b>Conta</b>Criada pelo administrador. Na exclusão, os dados são anonimizados.</li>
+          </ul>
+        </div>
+        <div class="case-media">
+          <img src="../src/assets/img/viatura-da-guarda-municipal-de-maraba.jpg" alt="" loading="lazy" style="filter:brightness(.55) saturate(.7)">
+          <div class="fade"></div>
+          <div class="ui" style="left:14%;top:56px">
+            <div class="phone dark" data-ui aria-label="Tela de verificação do app da guarda">
+              <div class="ph-status"><span>9:41</span><i aria-hidden="true"></i></div>
+              <p class="ph-title">Verificação</p>
+              <div class="detail" style="margin-top:14px">
+                <div class="detail-top"><b>Vídeo · 14 s</b><span class="tag tag-g">Concluída</span></div>
+                <p class="verdict">CLEAR</p>
+                <p class="s">Nenhum procurado e nenhuma placa procurada na cena.</p>
+                <div class="frames" aria-hidden="true">
+                  <img src="../src/assets/img/viatura-da-guarda-municipal-de-maraba.jpg" alt="">
+                  <img src="../src/assets/img/corpo-de-bombeiros-voluntarios-de-joinville-brasil.jpg" alt="">
+                  <img src="../src/assets/img/rioacari.jpg" alt="">
+                </div>
+              </div>
+              <div class="ph-sec"><b>Atendimentos</b><span>2 novos</span></div>
+              <div class="card"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#ff7a80" stroke-width="2" stroke-linecap="round"><path d="M12 3l9 16H3z"/><path d="M12 10v4"/></svg></span><span><b>Perturbação</b><small>Agora · 1,2 km</small></span><span class="tag tag-r">Novo</span></div>
+              <div class="card"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#bbb" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span><span><b>Furto</b><small>Há 18 min · 3,4 km</small></span><span class="tag tag-n">Aberto</span></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="case rv" id="painel">
+        <div class="case-copy">
+          <h3>Painel dos<br>órgãos</h3>
+          <span class="chip">Bombeiros, SAMU, Defesa Civil, Polícia, Guarda, Prefeitura</span>
+          <p class="state">Cada órgão trabalha sua fila no navegador e vê apenas os chamados que são dele.</p>
+          <ul class="fn">
+            <li><b>Fila e mapa</b>Filtros, indicadores e mapa das ocorrências.</li>
+            <li><b>Detalhe do chamado</b>Mídias, transcrição, sugestões da IA, status, transferência e despacho à guarda.</li>
+            <li><b>Revisão de documentos</b>Aprovação dos documentos enviados pelos cidadãos.</li>
+            <li><b>Regras de roteamento</b>Qual tipo vai para qual órgão.</li>
+            <li><b>Revisão da IA</b>Confirmar ou descartar cada detecção vendo o recorte.</li>
+            <li><b>Auditoria</b>Registro de ações por categoria.</li>
+          </ul>
+        </div>
+        <div class="case-media" style="background:#1a1a1a">
+          <div class="ui" style="left:8%;top:64px">
+            <div class="dash" data-ui aria-label="Tela do painel administrativo">
+              <aside class="dash-side">
+                <div class="brand"><img src="../src/assets/img/logo.svg" alt=""><b>Painel</b></div>
+                <span class="on">Dashboard</span><span>Mapa</span><span>Documentos</span><span>Roteamento</span><span>Guardas</span><span>Incêndio e lixo</span><span>Revisão da IA</span><span>Auditoria</span>
+              </aside>
+              <div class="dash-main">
+                <div class="dash-top"><b>Fila · Defesa Civil</b><div class="filters"><span class="on">Abertos</span><span>Urgentes</span><span>Hoje</span></div></div>
+                <div class="kpis"><div><small>Abertos</small><b>18</b></div><div><small>Urgentes</small><b>3</b></div><div><small>Em atendimento</small><b>7</b></div><div><small>Concluídos hoje</small><b>24</b></div></div>
+                <div class="dash-body">
+                  <table class="q">
+                    <thead><tr><th>Protocolo</th><th>Tipo</th><th>Confiança</th></tr></thead>
+                    <tbody>
+                      <tr class="sel"><td class="b">CHM-2026-004817</td><td>Enchente</td><td><span class="bd bd-g">Alta</span></td></tr>
+                      <tr><td class="b">CHM-2026-004815</td><td>Desabamento</td><td><span class="bd bd-r">Urgente</span></td></tr>
+                      <tr><td class="b">CHM-2026-004809</td><td>Árvore caída</td><td><span class="bd bd-a">Média</span></td></tr>
+                      <tr><td class="b">CHM-2026-004801</td><td>Enchente</td><td><span class="bd bd-g">Alta</span></td></tr>
+                      <tr><td class="b">CHM-2026-004794</td><td>Deslizamento</td><td><span class="bd bd-a">Média</span></td></tr>
+                      <tr><td class="b">CHM-2026-004788</td><td>Enchente</td><td><span class="bd bd-n">Baixa</span></td></tr>
+                    </tbody>
+                  </table>
+                  <div class="map" aria-hidden="true">
+                    <svg viewBox="0 0 400 300" preserveAspectRatio="none"><path d="M0 210 C 80 190,120 240,200 220 S 330 180,400 200 L400 300 L0 300Z" fill="#14212b"/><path d="M-10 70 L410 120 M40 -10 L120 310 M210 -10 L250 310 M330 -10 L300 310 M-10 160 L410 150" stroke="#262626" stroke-width="7" fill="none"/></svg>
+                    <span class="pin" style="left:46%;top:58%;background:#ea1a23"></span><span class="pin" style="left:22%;top:30%;background:#e08a00"></span><span class="pin" style="left:70%;top:40%;background:#4aaf45"></span><span class="pin" style="left:58%;top:74%;background:#e08a00"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== SITUAÇÕES ============================== -->
+<section class="sec grain" id="situacoes">
+  <div class="wrap">
+    <div class="rv">
+      <span class="kicker">// No dia a dia</span>
+      <h2 class="title">Situações que<br><span class="red">você conhece.</span></h2>
+      <p class="sub">E o que o Alerta Cidadão faz em cada uma delas.</p>
+    </div>
+    <div class="cases-list">
+      <a class="row rv" href="#para-onde"><q>Tem um buraco enorme na minha rua há meses e eu nem sei para quem reclamar.</q><strong>O chamado vai direto ao órgão certo, com foto e localização.<small>A regra do tipo de ocorrência define o destino.</small></strong><span class="arrow-sq" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+      <a class="row rv" href="#duvidas"><q>Não quero me identificar, mas preciso avisar.</q><strong>Você pode abrir chamados e emergências sem criar conta.<small>Quem cria conta e valida os dados dá mais peso ao chamado.</small></strong><span class="arrow-sq" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+      <a class="row rv" href="#app-cidadao"><q>Tem uma pessoa ferida aqui e meu GPS não pega.</q><strong>A emergência é enviada mesmo assim, e entra como urgente.<small>Por regra, emergência nunca é bloqueada automaticamente.</small></strong><span class="arrow-sq" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+      <a class="row rv" href="#lixo"><q>Eu denunciei o lixo, mas será que alguém recolheu?</q><strong>Você acompanha cada etapa: coletado, em transporte, recebido, triado e destino final.<small>Os agentes registram cada passo com GPS e foto.</small></strong><span class="arrow-sq" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+      <a class="row rv" href="#confianca"><q>A gente recebe trote e foto repetida o tempo todo.</q><strong>Cada chamado ganha uma pontuação de confiança, e repetições são identificadas.<small>Os órgãos priorizam melhor e podem marcar chamados falsos ou abusivos.</small></strong><span class="arrow-sq" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+      <a class="row rv" href="#protecao"><q>Eu tenho medida protetiva e tenho medo de não conseguir pedir ajuda.</q><strong>Um botão de socorro avisa a guarda e até cinco pessoas de confiança.<small>Funciona mesmo sem GPS.</small></strong><span class="arrow-sq" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== CONFIANÇA, VALIDAÇÃO, LIXO ============================== -->
+<section class="sec paper" id="confianca">
+  <div class="wrap">
+    <div class="trust">
+      <div class="trust-tile rv">
+        <span class="chip">Pontuação de confiança</span>
+        <div>
+          <h2 style="font:inherit"><span style="display:block;font-family:var(--font-heading);font-size:clamp(28px,2.7vw,42px);line-height:1;letter-spacing:-0.03em">Nem todo chamado chega igual.</span></h2>
+          <p>A pontuação é automática e não decide se você será atendido. Ela ajuda as equipes a priorizar e a identificar abusos. Emergências entram como urgentes e nunca são bloqueadas.</p>
+        </div>
+      </div>
+      <div class="trust-right">
+        <div class="levels rv">
+          <div class="lv"><h4>Alta</h4><div class="meter"><i style="width:86%;background:var(--green)"></i></div><p>Conta validada, mídia do app, GPS coerente.</p></div>
+          <div class="lv"><h4>Média</h4><div class="meter"><i style="width:55%;background:#e08a00"></i></div><p>Faltam alguns sinais, sem indício de abuso.</p></div>
+          <div class="lv"><h4>Baixa</h4><div class="meter"><i style="width:22%;background:var(--red-deep)"></i></div><p>Sinais de repetição ou dados incompatíveis.</p></div>
+        </div>
+        <div class="signals rv">
+          <h4>O que entra na conta</h4>
+          <div><b>Quem enviou</b><p>O nível de validação da conta, de anônima até documento aprovado.</p></div>
+          <div><b>De onde veio a mídia</b><p>Foto ou vídeo feito agora pelo app vale mais do que um arquivo da galeria.</p></div>
+          <div><b>Localização</b><p>Se o GPS está ativo e se a posição combina com o que foi relatado.</p></div>
+          <div><b>Sinais de abuso</b><p>Arquivo repetido, spam do mesmo usuário, o mesmo aparelho repetindo chamados.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="validate">
+      <div class="vl first rv"><span class="lvl"><i></i><i></i><i></i></span><b>Sem conta</b><p>Use o app de forma anônima. Chamados e emergências funcionam normalmente.</p></div>
+      <div class="vl rv"><span class="lvl"><i class="on"></i><i></i><i></i></span><b>E-mail</b><p>Confirme o e-mail com um código enviado para a sua caixa de entrada.</p></div>
+      <div class="vl rv"><span class="lvl"><i class="on"></i><i class="on"></i><i></i></span><b>Telefone</b><p>Confirme o telefone com um código enviado por SMS.</p></div>
+      <div class="vl rv"><span class="lvl"><i class="on"></i><i class="on"></i><i class="on"></i></span><b>Documento</b><p>Envie a foto do documento. Uma pessoa revisa e aprova no painel.</p></div>
+    </div>
+
+    <div class="waste" id="lixo">
+      <figure class="rv">
+        <img src="../src/assets/img/rioacari.jpg" alt="Rio urbano com lixo acumulado nas margens, sob um viaduto" loading="lazy" width="1920" height="1277">
+        <figcaption>Foto: Tânia Rêgo / Agência Brasil</figcaption>
+      </figure>
+      <div class="waste-card rv">
+        <h3>Do lixo ao<br><span style="color:var(--red-deep)">destino final.</span></h3>
+        <p>Nos chamados de lixo, o app mostra o caminho do resíduo, etapa por etapa.</p>
+        <ul class="wsteps">
+          <li><span class="chk on"></span><b>Coletado</b><span>2 dez · 08:40</span></li>
+          <li><span class="chk on"></span><b>Em transporte</b><span>2 dez · 09:15</span></li>
+          <li><span class="chk on"></span><b>Recebido</b><span>2 dez · 10:02</span></li>
+          <li><span class="chk"></span><b>Triado</b><span>Aguardando</span></li>
+          <li><span class="chk"></span><b>Produto final</b><span>Aguardando</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== IA ============================== -->
+<section class="sec ai" id="ia">
+  <div class="wrap">
+    <div class="ai-head">
+      <div class="rv">
+        <span class="kicker">// Inteligência artificial</span>
+        <h2 class="title">A IA apoia.<br><span class="red">Pessoas decidem.</span></h2>
+      </div>
+      <p class="rv">Módulos de IA analisam as fotos e os vídeos dos chamados e das verificações da guarda. Todo o processamento roda em máquinas da própria operação.</p>
+    </div>
+
+    <div class="grid9">
+      <div class="cell rv">
+        <div class="viz" aria-hidden="true"><svg viewBox="0 0 200 130">
+          <g fill="#3a3a3a"><circle cx="70" cy="30" r="2.5"/><circle cx="85" cy="24" r="2.5"/><circle cx="100" cy="22" r="2.5"/><circle cx="115" cy="24" r="2.5"/><circle cx="130" cy="30" r="2.5"/><circle cx="64" cy="50" r="2.5"/><circle cx="136" cy="50" r="2.5"/><circle cx="100" cy="68" r="2.5"/><circle cx="66" cy="72" r="2.5"/><circle cx="134" cy="72" r="2.5"/><circle cx="88" cy="86" r="2.5"/><circle cx="100" cy="88" r="2.5"/><circle cx="112" cy="86" r="2.5"/><circle cx="74" cy="96" r="2.5"/><circle cx="126" cy="96" r="2.5"/><circle cx="100" cy="108" r="2.5"/></g>
+          <circle cx="84" cy="52" r="3" fill="#fdfcfc"/><circle cx="116" cy="52" r="3" fill="#fdfcfc"/>
+          <rect x="54" y="12" width="92" height="106" fill="none" stroke="#ea1a23" stroke-width="2" rx="6"/>
+          <line class="a-scan" x1="56" y1="16" x2="144" y2="16" stroke="#ea1a23" stroke-width="2" opacity=".8"/>
+        </svg></div>
+        <div class="cell-foot"><b>reconhecimento facial</b><span>revisão humana</span></div>
+        <p>Compara rostos dos vídeos com a lista de procurados.</p>
+      </div>
+      <div class="cell rv">
+        <div class="viz" aria-hidden="true"><svg viewBox="0 0 200 130">
+          <rect x="30" y="38" width="140" height="54" rx="6" fill="#fdfcfc"/>
+          <rect x="30" y="38" width="140" height="14" rx="6" fill="#1f4fa8"/>
+          <text x="100" y="82" text-anchor="middle" font-family="Archivo Black,sans-serif" font-size="24" fill="#111">BRA2E19</text>
+          <rect class="a-grow" x="30" y="102" width="140" height="4" rx="2" fill="#ea1a23"/>
+        </svg></div>
+        <div class="cell-foot"><b>leitura de placas</b><span>revisão humana</span></div>
+        <p>Lê as placas visíveis e compara com a lista de placas procuradas.</p>
+      </div>
+      <div class="cell rv">
+        <div class="viz" aria-hidden="true"><svg viewBox="0 0 200 130">
+          <g fill="#fdfcfc">
+            <rect class="a-bar" x="34" y="35" width="8" height="60" rx="4"/><rect class="a-bar" x="50" y="35" width="8" height="60" rx="4" style="animation-delay:.15s"/><rect class="a-bar" x="66" y="35" width="8" height="60" rx="4" style="animation-delay:.3s"/><rect class="a-bar" x="82" y="35" width="8" height="60" rx="4" style="animation-delay:.45s"/><rect class="a-bar" x="98" y="35" width="8" height="60" rx="4" style="animation-delay:.1s"/><rect class="a-bar" x="114" y="35" width="8" height="60" rx="4" style="animation-delay:.25s"/><rect class="a-bar" x="130" y="35" width="8" height="60" rx="4" style="animation-delay:.4s"/><rect class="a-bar" x="146" y="35" width="8" height="60" rx="4" style="animation-delay:.05s;fill:#ea1a23"/><rect class="a-bar" x="162" y="35" width="8" height="60" rx="4" style="animation-delay:.35s"/>
+          </g>
+          <line x1="30" y1="112" x2="174" y2="112" stroke="#333" stroke-width="2"/>
+        </svg></div>
+        <div class="cell-foot"><b>transcrição</b><span>00:14 · fala</span></div>
+        <p>Converte em texto a fala dos vídeos, com marcação de tempo.</p>
+      </div>
+      <div class="cell rv">
+        <div class="viz" aria-hidden="true"><svg viewBox="0 0 200 130" font-family="Schibsted Grotesk,sans-serif" font-size="13" fill="#b4b0aa">
+          <text x="14" y="28">enchente</text><rect class="a-grow" x="88" y="18" width="96" height="12" rx="3" fill="#ea1a23"/>
+          <text x="14" y="58">buraco</text><rect x="88" y="48" width="22" height="12" rx="3" fill="#3a3a3a"/>
+          <text x="14" y="88">lixo</text><rect x="88" y="78" width="12" height="12" rx="3" fill="#3a3a3a"/>
+          <text x="14" y="118">outros</text><rect x="88" y="108" width="8" height="12" rx="3" fill="#3a3a3a"/>
+        </svg></div>
+        <div class="cell-foot"><b>triagem de tipo</b><span>conf. 0,91</span></div>
+        <p>Sugere o tipo do chamado. Pode reclassificar sozinha um chamado "Outros".</p>
+      </div>
+      <div class="cell rv">
+        <div class="viz" aria-hidden="true"><svg viewBox="0 0 200 130">
+          <rect class="a-sq" x="40" y="14" width="24" height="24" rx="5" fill="#2a2a2a"/><rect x="70" y="14" width="24" height="24" rx="5" fill="#2a2a2a"/><rect class="a-sq" x="100" y="14" width="24" height="24" rx="5" fill="#2a2a2a" style="animation-delay:.5s"/><rect x="130" y="14" width="24" height="24" rx="5" fill="#2a2a2a"/>
+          <rect x="40" y="44" width="24" height="24" rx="5" fill="#2a2a2a"/><rect class="a-sq" x="70" y="44" width="24" height="24" rx="5" fill="#2a2a2a" style="animation-delay:1s"/><rect x="100" y="44" width="24" height="24" rx="5" fill="#2a2a2a"/><rect class="a-sq" x="130" y="44" width="24" height="24" rx="5" fill="#2a2a2a" style="animation-delay:1.5s"/>
+          <rect class="a-sq" x="40" y="74" width="24" height="24" rx="5" fill="#2a2a2a" style="animation-delay:2s"/><rect x="70" y="74" width="24" height="24" rx="5" fill="#2a2a2a"/><rect class="a-sq" x="100" y="74" width="24" height="24" rx="5" fill="#2a2a2a" style="animation-delay:2.5s"/><rect x="130" y="74" width="24" height="24" rx="5" fill="#ea1a23"/>
+        </svg></div>
+        <div class="cell-foot"><b>tipo de lixo</b><span>5 categorias</span></div>
+        <p>Entulho, volumosos, recicláveis, perigosos e outros. Só sugestão.</p>
+      </div>
+      <div class="cell rv">
+        <div class="viz" aria-hidden="true"><svg viewBox="0 0 200 130">
+          <g fill="#3a3a3a"><circle cx="30" cy="40" r="3"/><circle cx="60" cy="90" r="3"/><circle cx="80" cy="30" r="3"/><circle cx="130" cy="100" r="3"/><circle cx="160" cy="36" r="3"/><circle cx="175" cy="80" r="3"/><circle cx="45" cy="110" r="3"/><circle cx="110" cy="20" r="3"/></g>
+          <circle class="a-blink" cx="104" cy="66" r="14" fill="none" stroke="#ea1a23" stroke-width="2"/>
+          <circle cx="104" cy="66" r="5" fill="#ea1a23"/>
+        </svg></div>
+        <div class="cell-foot"><b>problemas urbanos</b><span>sugestão</span></div>
+        <p>Buraco, árvore caída, poste apagado e outros. Reforça a triagem.</p>
+      </div>
+      <div class="cell rv">
+        <div class="viz" aria-hidden="true"><svg viewBox="0 0 200 130">
+          <g fill="#ea1a23"><circle class="a-rise" cx="80" cy="112" r="5"/><circle class="a-rise" cx="100" cy="112" r="7" style="animation-delay:.6s"/><circle class="a-rise" cx="120" cy="112" r="5" style="animation-delay:1.2s"/><circle class="a-rise" cx="92" cy="112" r="4" style="animation-delay:1.8s;fill:#e08a00"/><circle class="a-rise" cx="110" cy="112" r="4" style="animation-delay:.9s;fill:#e08a00"/></g>
+          <line x1="50" y1="118" x2="150" y2="118" stroke="#333" stroke-width="2"/>
+        </svg></div>
+        <div class="cell-foot"><b>incêndio</b><span>fogo · fumaça</span></div>
+        <p>Detecta fogo e fumaça na imagem e gera alerta para revisão.</p>
+      </div>
+      <div class="cell zero rv">
+        <div class="viz" style="place-items:start"><span class="big">0</span></div>
+        <div class="cell-foot"><b>serviços de terceiros</b><span>mídias enviadas</span></div>
+        <p>Nenhuma foto ou vídeo é enviado a empresas de IA de fora.</p>
+      </div>
+    </div>
+
+    <div class="ai-notes">
+      <div class="ai-note rv"><b>Caráter de apoio</b><p>Nenhum alerta de rosto ou de placa gera ação automática contra uma pessoa. O alerta vai para um operador, que confirma ou descarta, e essas revisões ajudam a treinar os modelos.</p></div>
+      <div class="ai-note rv"><b>A única decisão automática</b><p>Quando a confiança é alta, a triagem de tipo pode reclassificar sozinha um chamado marcado como "Outros", o que muda o órgão de destino.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PROTEÇÃO À MULHER ============================== -->
+<section class="sec" id="protecao" style="background:var(--bg)">
+  <div class="wrap">
+    <div class="rv">
+      <span class="kicker">// Proteção à mulher</span>
+      <h2 class="title">Socorro com<br><span class="red">um toque.</span></h2>
+      <p class="sub">Para mulheres com medida protetiva de urgência ativa, o app vira um botão de socorro e uma forma de compartilhar a posição com a guarda e com pessoas de confiança.</p>
+    </div>
+    <div class="prot-grid">
+      <div class="prot-main rv">
+        <div class="hold" aria-hidden="true">
+          <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="none" stroke="#2e2e2e" stroke-width="8"/><circle id="ring" cx="100" cy="100" r="92" fill="none" stroke="#ea1a23" stroke-width="8" stroke-linecap="round" stroke-dasharray="578" stroke-dashoffset="578"/></svg>
+          <div class="hold-btn"><div><span>1,2 s</span>segure</div></div>
+        </div>
+        <h3>Botão de pânico</h3>
+        <p>Segurar o botão por 1,2 segundo abre uma emergência despachada à guarda, mesmo sem GPS. O tempo evita acionamentos por engano.</p>
+        <p>A medida é cadastrada por um administrador autorizado, para uma cidadã que já tem conta. A tela só aparece com a medida ativa e tem um nome discreto no app. O chamado tem descrição neutra.</p>
+      </div>
+      <div class="prot-list">
+        <div class="pi rv"><span class="k">1</span><b>Só a última posição</b><p>Com o compartilhamento ligado, o celular envia a posição de tempos em tempos. Cada nova substitui a anterior.</p></div>
+        <div class="pi rv"><span class="k">20 min</span><b>Alerta de sinal perdido</b><p>Se a posição ficar parada por mais de 20 minutos com o compartilhamento ligado, o painel abre um alerta.</p></div>
+        <div class="pi rv"><span class="k">5</span><b>Contatos de confiança</b><p>Convidados por SMS, precisam aceitar. No pânico, recebem um link que mostra só a posição e expira ao fim do alerta. Dados do agressor nunca são enviados.</p></div>
+        <div class="pi rv"><span class="k">0</span><b>Encerramentos pela vítima</b><p>A própria vítima não encerra o alerta, para evitar coação. Quem encerra é a administração, ou o alerta termina quando o chamado é finalizado.</p></div>
+        <p class="prot-foot rv">A lista de alertas no painel não mostra a posição. Ela aparece só no detalhe, e cada abertura é registrada, inclusive a consulta do guarda despachado.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PRIVACIDADE ============================== -->
+<section class="sec paper" id="privacidade">
+  <div class="wrap">
+    <div class="rv">
+      <span class="kicker">// Privacidade e segurança</span>
+      <h2 class="title">Seus dados,<br><span class="red">protegidos.</span></h2>
+      <p class="sub">O sistema trata dados pessoais comuns, como contato e localização, e dados sensíveis segundo a LGPD. Veja como eles são protegidos e quem pode acessá-los.</p>
+    </div>
+    <div class="priv-grid">
+      <div class="pv rv"><b>Arquivos privados</b><p>Fotos, vídeos e documentos só abrem por link temporário assinado ou canal autenticado. Nunca por endereço público.</p></div>
+      <div class="pv rv"><b>Conexão criptografada</b><p>HTTPS nos endereços públicos e rede privada criptografada até as máquinas de IA.</p></div>
+      <div class="pv rv"><b>Login protegido</b><p>Senha e token assinado. Contas de guarda desativadas são barradas em toda requisição.</p></div>
+      <div class="pv rv"><b>Cada órgão no seu espaço</b><p>Um usuário de órgão só vê os chamados do próprio órgão. É regra do sistema, não configuração.</p></div>
+      <div class="pv rv"><b>O cidadão não vê bastidores</b><p>Anotações internas, alertas de IA e listas de procurados nunca aparecem no app do cidadão.</p></div>
+      <div class="pv rv"><b>Tudo fica registrado</b><p>Autor, data, IP e ação de cada operação. E há limite de requisições contra abuso.</p></div>
+    </div>
+
+    <div class="priv-split">
+      <div class="data-card rv">
+        <h3>Dados usados e para quê</h3>
+        <table class="dt">
+          <thead><tr><th>Dado</th><th>Para quê</th><th>Quem acessa</th></tr></thead>
+          <tbody>
+            <tr><td>Nome, e-mail, telefone e senha cifrada</td><td data-h="Para quê">Conta, login e validação</td><td data-h="Quem acessa">Administração e o próprio titular</td></tr>
+            <tr><td>Foto do documento</td><td data-h="Para quê">Dar mais confiança aos chamados</td><td data-h="Quem acessa">Revisores de documento</td></tr>
+            <tr><td>Fotos e vídeos</td><td data-h="Para quê">Comprovar a ocorrência e análise por IA</td><td data-h="Quem acessa">Órgão do chamado e administração</td></tr>
+            <tr><td>Localização do chamado</td><td data-h="Para quê">Posicionar a ocorrência</td><td data-h="Quem acessa">Órgão, administração e guarda despachado</td></tr>
+            <tr><td>Telefone de contato</td><td data-h="Para quê">Retorno do órgão (opcional)</td><td data-h="Quem acessa">Órgão do chamado e administração</td></tr>
+            <tr><td>Aparelho e IP</td><td data-h="Para quê">Prevenção de abuso e segurança</td><td data-h="Quem acessa">Sistema e auditoria</td></tr>
+            <tr><td>Transcrição da fala</td><td data-h="Para quê">Triagem do chamado</td><td data-h="Quem acessa">Órgão do chamado e administração</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="del-card rv">
+        <h3>Se você excluir a conta</h3>
+        <ul>
+          <li><b>Cadastro apagado</b><span>Dados de cadastro, códigos, tokens e a foto do documento são apagados.</span></li>
+          <li><b>Chamados sem vínculo</b><span>Os chamados continuam como registro público, sem ligação com você: autor e telefone são removidos.</span></li>
+          <li><b>Proteção revogada</b><span>Para quem tem medida protetiva, a posição e os contatos da rede de apoio são apagados.</span></li>
+        </ul>
+        <a class="btn" href="/conta/excluir">Página de exclusão de conta</a>
+      </div>
+      <div class="perm-card rv">
+        <h3>Quem pode o quê no painel</h3>
+        <p>O acesso é por permissão. Dados sensíveis ficam, por padrão, só com o administrador geral. Outros cargos podem ser criados com permissões escolhidas.</p>
+        <div class="perm" role="table" aria-label="Permissões por cargo">
+          <div class="h" role="columnheader">Permissão</div><div class="h c1" role="columnheader">Admin geral</div><div class="h" role="columnheader">Gestor</div><div class="h" role="columnheader">Atendente</div>
+          <div role="cell">Chamados do próprio órgão</div><div class="c1 y" role="cell">Sim</div><div class="y" role="cell">Sim</div><div class="y" role="cell">Sim</div>
+          <div role="cell">Chamados de todos os órgãos</div><div class="c1 y" role="cell">Sim</div><div class="n" role="cell">Não</div><div class="n" role="cell">Não</div>
+          <div role="cell">Usuários do órgão</div><div class="c1 y" role="cell">Sim</div><div class="y" role="cell">Só o seu</div><div class="n" role="cell">Não</div>
+          <div role="cell">Órgãos, cargos e roteamento</div><div class="c1 y" role="cell">Sim</div><div class="y" role="cell">Consulta</div><div class="n" role="cell">Não</div>
+          <div role="cell">Guardas, procurados e placas</div><div class="c1 y" role="cell">Sim</div><div class="n" role="cell">Não</div><div class="n" role="cell">Não</div>
+          <div role="cell">Medidas protetivas</div><div class="c1 y" role="cell">Sim</div><div class="n" role="cell">Não</div><div class="n" role="cell">Não</div>
+          <div role="cell">Lixo e incêndio</div><div class="c1 y" role="cell">Sim</div><div class="y" role="cell">Sim</div><div class="y" role="cell">Sim</div>
+          <div role="cell">Auditoria</div><div class="c1 y last" role="cell">Sim</div><div class="n" role="cell">Não</div><div class="n" role="cell">Não</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== DÚVIDAS ============================== -->
+<section class="sec grain" id="duvidas">
+  <div class="wrap">
+    <div class="rv">
+      <span class="kicker">// Dúvidas</span>
+      <h2 class="title">Perguntas<br><span class="red">frequentes.</span></h2>
+    </div>
+    <ul class="faq-list" id="faq"></ul>
+  </div>
+</section>
+
+<!-- ============================== CTA ============================== -->
+<section class="cta" id="baixar">
+  <div class="wrap">
+    <h2 class="rv">Viu? Registre.<br><span class="dk">A cidade resolve.</span></h2>
+    <p class="cta-p rv">Baixe o Alerta Cidadão e abra seu primeiro chamado em menos de um minuto, com ou sem conta.</p>
+    <div class="stores rv">
+      <a class="store" href="#baixar" aria-label="Baixar na Google Play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.6 2.3 13.4 12l-9.8 9.7c-.4-.2-.6-.6-.6-1.1V3.4c0-.5.2-.9.6-1.1Zm11 8.5 2.6-2.6-11-6.3 8.4 8.9Zm0 2.4-8.4 8.9 11-6.3-2.6-2.6Zm5.8-2.6-2.4-1.4-2.8 2.8 2.8 2.8 2.4-1.4c.8-.5.8-2.3 0-2.8Z"/></svg><span><small>Disponível na</small><b>Google Play</b></span></a>
+      <a class="store" href="#baixar" aria-label="Baixar na App Store"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.4-.9-2.4-3.9ZM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4Z"/></svg><span><small>Baixar na</small><b>App Store</b></span></a>
+    </div>
+    <div class="sos rv">
+      <div><b>190</b><span>Polícia Militar</span></div>
+      <div><b>192</b><span>SAMU</span></div>
+      <div><b>193</b><span>Bombeiros</span></div>
+      <div><b>199</b><span>Defesa Civil</span></div>
+      <div><b>180</b><span>Atendimento à Mulher</span></div>
+    </div>
+    <p class="sos-note">Em risco imediato à vida, ligue também para o número de emergência. O app complementa, não substitui, o atendimento telefônico.</p>
+  </div>
+  <div class="ticks" id="ticks" aria-hidden="true"></div>
+</section>
+
+</main>
+
+<!-- ============================== RODAPÉ ============================== -->
+<footer class="foot">
+  <div class="wrap">
+    <p class="foot-word" aria-hidden="true">Alerta<br>Cidadão.</p>
+    <div class="foot-grid">
+      <nav class="foot-nav" aria-label="Rodapé">
+        <p class="foot-label">Navegue</p>
+        <a href="#como-funciona">Como funciona</a>
+        <a href="#ia">Inteligência artificial</a>
+        <a href="#app-cidadao">App do cidadão</a>
+        <a href="#protecao">Proteção à mulher</a>
+        <a href="#app-guarda">App da guarda</a>
+        <a href="#privacidade">Privacidade</a>
+        <a href="#painel">Painel dos órgãos</a>
+        <a href="https://admin.alertacidadaojp.com">Acesso dos órgãos</a>
+      </nav>
+      <div class="lookup">
+        <p class="foot-label">Consultar protocolo</p>
+        <form id="lookup" novalidate>
+          <label class="sr-only" for="proto-in">Número do protocolo</label>
+          <input id="proto-in" type="text" autocomplete="off" placeholder="CHM-2026-004817">
+          <button type="submit" aria-label="Consultar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+        </form>
+        <p class="lookup-msg" id="lookup-msg" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Alerta Cidadão. Todos os direitos reservados.</span>
+      <nav aria-label="Legal"><a href="/termos">Termos de Uso</a><a href="/privacidade">Política de Privacidade</a><a href="/conta/excluir">Excluir conta</a></nav>
+    </div>
+    <p class="credits">Fotos: <a href="https://commons.wikimedia.org/w/index.php?curid=133628206">“Entrega de ambulâncias do SAMU”</a>, Vinícius de Melo/VGDF, CC0; <a href="https://commons.wikimedia.org/w/index.php?curid=41905449">“Corpo de Bombeiros Voluntários de Joinville (Brasil)”</a>, Eugenio Hansen, OFS, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br">CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=30257244">“Rioacari”</a>, Tânia Rêgo / Agência Brasil, <a href="https://creativecommons.org/licenses/by/3.0/br/deed.pt-br">CC BY 3.0 BR</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=104167783">“Viatura da Guarda Municipal de Marabá”</a>, Hallel, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br">CC BY-SA 4.0</a>. Todas via Wikimedia Commons.</p>
+  </div>
+</footer>
+
+<script>
+document.documentElement.classList.add('js');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Hero */
+requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector('.hero').classList.add('ready')));
+
+/* Hero: cada tipo de chamado vai a um órgão */
+(() => {
+  const stage = document.getElementById('stage');
+  const scenes = [
+    {type:'Pessoa ferida',  to:'SAMU',                        place:'SAMU',          tag:['Emergência','tag-r']},
+    {type:'Incêndio',       to:'Corpo de Bombeiros',          place:'Bombeiros',     tag:['Emergência','tag-r']},
+    {type:'Crime ou violência', to:'Guarda Municipal',        place:'Guarda',        tag:['Chamado','tag-n']},
+    {type:'Lixo acumulado', to:'Prefeitura · Limpeza urbana', place:'Prefeitura',    tag:['Chamado','tag-n']}
+  ];
+  const imgs = stage.querySelectorAll('.stage-frame img');
+  const tabs = stage.querySelectorAll('.stage-tabs button');
+  const ticket = stage.querySelector('.ticket');
+  const $ = id => document.getElementById(id);
+  let cur = 0, proto = 4817, timer = null;
+  const DUR = 5000;
+  stage.style.setProperty('--dur', DUR + 'ms');
+  function show(i){
+    cur = i; const sc = scenes[i];
+    imgs.forEach((im, k) => im.classList.toggle('on', k === i));
+    tabs.forEach((t, k) => { t.setAttribute('aria-selected', k === i); const bar = t.querySelector('i'); bar.style.animation = 'none'; bar.offsetWidth; bar.style.animation = ''; });
+    ticket.classList.add('out');
+    setTimeout(() => {
+      $('st-type').textContent = sc.type; $('st-to').textContent = sc.to; $('st-place').textContent = sc.place;
+      const tg = $('st-tag'); tg.textContent = sc.tag[0]; tg.className = 'tag swap ' + sc.tag[1];
+      $('st-proto').textContent = 'CHM-2026-00' + (++proto);
+      ticket.classList.remove('out');
+    }, reduce ? 0 : 280);
+  }
+  function loop(){ clearTimeout(timer); if (!reduce && !stage.classList.contains('paused')) timer = setTimeout(() => { show((cur + 1) % scenes.length); loop(); }, DUR); }
+  tabs.forEach((t, k) => t.addEventListener('click', () => { stage.classList.add('paused'); clearTimeout(timer); show(k); }));
+  if (reduce) stage.classList.add('paused');
+  loop();
+})();
+
+/* Entradas: revela tudo o que já entrou na tela ou ficou para trás (rolagem rápida incluída) */
+let pending = [];
+function reveal(){
+  const lim = innerHeight * 0.94;
+  pending = pending.filter(el => {
+    if (el.getBoundingClientRect().top > lim) return true;
+    const sibs = [...el.parentElement.children].filter(x => x.classList.contains('rv') && !x.classList.contains('in'));
+    el.style.transitionDelay = Math.min(Math.max(0, sibs.indexOf(el)), 6) * 70 + 'ms';
+    el.classList.add('in');
+    return false;
+  });
+}
+let ticking = false;
+addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { reveal(); ticking = false; }); } }, {passive:true});
+addEventListener('resize', reveal);
+const watch = el => pending.push(el);
+
+/* Para onde vai */
+(function(){
+  const rules = {
+    incendio:['Corpo de Bombeiros','Emergência: entra como urgente e nunca é bloqueada, mesmo anônima ou sem GPS.'],
+    enchente:['Defesa Civil','Encaminhado automaticamente pela regra do tipo de chamado.'],
+    ferido:['SAMU','Emergência: entra como urgente e nunca é bloqueada, mesmo anônima ou sem GPS.'],
+    crime:['Polícia ou Guarda Municipal','Encaminhado automaticamente pela regra do tipo de chamado.'],
+    buraco:['Prefeitura · Obras','A IA de problemas urbanos reforça a triagem com uma sugestão.'],
+    lixo:['Prefeitura · Limpeza urbana','Você acompanha cada etapa, da coleta ao destino final.'],
+    outros:['Triagem manual','Uma pessoa analisa. Com confiança alta, a IA pode sugerir o tipo e o órgão.']
+  };
+  const opts = document.querySelectorAll('#opts .opt');
+  const res = document.getElementById('result');
+  const to = document.getElementById('r-to'), note = document.getElementById('r-note'), proto = document.getElementById('r-proto');
+  let n = 4817;
+  opts.forEach(o => o.addEventListener('click', () => {
+    opts.forEach(x => x.setAttribute('aria-pressed', x === o ? 'true' : 'false'));
+    const r = rules[o.dataset.k];
+    res.classList.add('swap');
+    setTimeout(() => {
+      to.textContent = r[0]; note.textContent = r[1];
+      n += 1 + Math.floor(Math.random() * 6);
+      proto.textContent = 'CHM-2026-' + String(n).padStart(6, '0');
+      res.classList.remove('swap');
+    }, 180);
+  }));
+})();
+
+/* Como funciona: etapas + tela do app */
+(function(){
+  const steps = [...document.querySelectorAll('#steps .step')];
+  const tag = document.getElementById('ph-tag'), sub = document.getElementById('ph-sub');
+  const tl = [...document.querySelectorAll('#ph-tl li')];
+  const wk = document.getElementById('wk-ring');
+  const states = [
+    {tag:['Recebido','tag-n'], sub:'Rua alagada, água na altura do joelho', on:1, v:'25%'},
+    {tag:['Alta confiança','tag-g'], sub:'Mídia do app · GPS compatível · sem abuso', on:2, v:'50%'},
+    {tag:['Encaminhado','tag-a'], sub:'Regra: Enchente → Defesa Civil', on:3, v:'75%'},
+    {tag:['Concluído','tag-g'], sub:'Equipe atendeu no local', on:5, v:'100%'}
+  ];
+  let cur = 0, timer;
+  function show(i){
+    cur = i;
+    steps.forEach((s, k) => s.setAttribute('aria-selected', k === i ? 'true' : 'false'));
+    const s = states[i];
+    tag.textContent = s.tag[0]; tag.className = 'tag ' + s.tag[1];
+    sub.textContent = s.sub;
+    tl.forEach((li, k) => { li.classList.toggle('on', k < s.on); li.classList.toggle('now', k === s.on - 1 && i < 3); });
+    wk.style.setProperty('--v', s.v);
+    wk.className = 'r ' + (i === 3 ? 'g' : 'p');
+  }
+  function auto(){ if (reduce) return; clearInterval(timer); timer = setInterval(() => show((cur + 1) % 4), 4200); }
+  steps.forEach((s, i) => s.addEventListener('click', () => { show(i); auto(); }));
+  const how = document.querySelector('.how');
+  how.addEventListener('mouseenter', () => clearInterval(timer));
+  how.addEventListener('mouseleave', auto);
+  show(0); auto();
+})();
+
+/* Anel do botão de pânico */
+(function(){
+  const ring = document.getElementById('ring');
+  if (reduce || !('IntersectionObserver' in window)) { ring.style.strokeDashoffset = 0; return; }
+  const o = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    ring.animate([{strokeDashoffset:578},{strokeDashoffset:0,offset:.5},{strokeDashoffset:0}], {duration:2400, iterations:Infinity, easing:'cubic-bezier(.4,0,.2,1)'});
+    o.disconnect();
+  }));
+  o.observe(ring);
+})();
+
+/* Dúvidas */
+(function(){
+  const faqs = [
+    ['Preciso criar conta para usar?', 'Não. Você pode abrir chamados e emergências sem cadastro. Com conta, você acompanha tudo em Meus protocolos e pode validar e-mail, telefone e documento para dar mais confiança aos seus chamados.'],
+    ['E se eu estiver sem GPS numa emergência?', 'A emergência é enviada mesmo assim. Por regra, emergência nunca é bloqueada automaticamente, nem quando é anônima nem quando não há localização.'],
+    ['Como acompanho o meu chamado?', 'Todo chamado gera um protocolo no formato CHM-ANO-NÚMERO. No app, em Meus protocolos, você vê o status e o histórico de cada etapa, com data e hora.'],
+    ['Quem vê o que eu envio?', 'O órgão responsável pelo chamado e a administração da plataforma. Cada órgão vê só os chamados que são dele. Fotos e vídeos ficam em armazenamento privado e nunca têm endereço público.'],
+    ['A inteligência artificial decide alguma coisa sobre mim?', 'Não contra você. Alertas de rosto, placa e incêndio vão sempre para um operador, que confirma ou descarta. A única ação automática é reclassificar um chamado "Outros" para o tipo certo, quando a confiança é alta.'],
+    ['Minhas fotos e vídeos vão para empresas de IA?', 'Não. A análise por IA roda em máquinas da própria operação. Nenhuma foto ou vídeo é enviado a serviços de IA de terceiros.'],
+    ['O que é a pontuação de confiança?', 'Uma nota automática, alta, média ou baixa, que considera a validação da conta, a origem da mídia, o GPS e sinais de abuso. Ela ajuda a priorizar, mas não impede o atendimento.'],
+    ['O que acontece se alguém enviar informação falsa?', 'Antes de enviar, todo cidadão aceita um aviso legal sobre informações falsas. Os órgãos podem marcar um chamado como falso ou abusivo, e o sistema identifica repetições do mesmo arquivo, do mesmo usuário ou do mesmo aparelho.'],
+    ['Como funciona a proteção para mulheres com medida protetiva?', 'A medida é cadastrada pela administração para uma cidadã com conta. Ela ganha um botão de socorro, acionado ao segurar por 1,2 segundo, e pode compartilhar a posição com a guarda e com até cinco contatos de confiança.'],
+    ['Como excluo minha conta?', 'No app, em Minha conta, use Excluir conta e confirme com a senha. Também existe uma página pública de exclusão na web. Seus dados de cadastro e o documento são apagados, e seus chamados deixam de ter vínculo com você.']
+  ];
+  const list = document.getElementById('faq');
+  const arrow = '<span class="arrow-sq" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>';
+  faqs.forEach(([q, a], i) => {
+    const li = document.createElement('li');
+    li.className = 'rv';
+    li.innerHTML = `<button type="button" aria-expanded="false" aria-controls="fa${i}" id="fq${i}"><span></span>${arrow}</button><div class="faq-a" id="fa${i}" role="region" aria-labelledby="fq${i}"><div><p></p></div></div>`;
+    li.querySelector('button span').textContent = q;
+    li.querySelector('p').textContent = a;
+    li.querySelector('button').addEventListener('click', e => {
+      const open = !li.classList.contains('open');
+      list.querySelectorAll('li').forEach(x => { x.classList.remove('open'); x.querySelector('button').setAttribute('aria-expanded', 'false'); });
+      if (open) { li.classList.add('open'); e.currentTarget.setAttribute('aria-expanded', 'true'); }
+    });
+    list.append(li);
+  });
+})();
+
+document.querySelectorAll('.rv').forEach(watch);
+reveal();
+
+/* Marcas na base do CTA */
+(function(){
+  const t = document.getElementById('ticks');
+  for (let i = 0; i < 34; i++) { const b = document.createElement('i'); b.style.height = (28 + Math.round(Math.abs(Math.sin(i * 1.7)) * 36)) + 'px'; t.append(b); }
+})();
+
+/* Consultar protocolo (demonstração) */
+document.getElementById('lookup').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = document.getElementById('proto-in').value.trim().toUpperCase();
+  const msg = document.getElementById('lookup-msg');
+  if (!/^CHM-\d{4}-\d{1,6}$/.test(v)) { msg.textContent = 'Digite o protocolo no formato CHM-ANO-NÚMERO, por exemplo CHM-2026-004817.'; return; }
+  msg.innerHTML = 'Para ver o andamento de <b></b>, abra o app em Meus protocolos. <a href="#baixar">Baixar o app</a>';
+  msg.querySelector('b').textContent = v;
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+/* ==========================================================================
+   CTA (vermelho) + RODAPÉ
+   ========================================================================== */
+.cta {
+  position: relative;
+  background: var(--red);
+  color: #fff;
+  text-align: center;
+  padding: clamp(110px, 12vw, 180px) 0 0;
+  overflow: hidden;
+}
+.cta::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 44%;
+  height: 60%;
+  background-image: radial-gradient(rgba(10, 10, 10, 0.45) 1.4px, transparent 1.6px);
+  background-size: 22px 22px;
+  -webkit-mask-image: linear-gradient(225deg, #000 20%, transparent 75%);
+  mask-image: linear-gradient(225deg, #000 20%, transparent 75%);
+  pointer-events: none;
+}
+.cta h2 {
+  font-family: var(--font-heading);
+  font-size: clamp(40px, 6vw, 96px);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  position: relative;
+  z-index: 1;
+}
+.cta h2 .dk {
+  color: var(--bg);
+}
+.cta-p {
+  font-size: clamp(18px, 1.5vw, 21px);
+  margin: 24px auto 0;
+  max-width: 46ch;
+  position: relative;
+  z-index: 1;
+}
+.stores {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 40px;
+  position: relative;
+  z-index: 1;
+}
+.store {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--bg);
+  color: #fff;
+  text-decoration: none;
+  padding: 12px 22px 12px 18px;
+  border-radius: 12px;
+  min-height: 58px;
+  transition:
+    transform 0.2s var(--ease),
+    background 0.15s;
+}
+.store:hover {
+  background: #000;
+  transform: translateY(-3px);
+}
+.store svg {
+  width: 24px;
+  height: 24px;
+}
+.store small {
+  display: block;
+  font-size: 13px;
+  color: #c9c9c9;
+  line-height: 1.1;
+  text-align: left;
+}
+.store b {
+  display: block;
+  font-size: 17px;
+  line-height: 1.15;
+  text-align: left;
+}
+.sos {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-top: clamp(70px, 7vw, 110px);
+  position: relative;
+  z-index: 1;
+  text-align: left;
+}
+.sos div {
+  background: rgba(10, 10, 10, 0.2);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+.sos b {
+  display: block;
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: clamp(32px, 3vw, 46px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.sos span {
+  font-size: 15px;
+}
+.sos-note {
+  font-size: 15px;
+  margin-top: 16px;
+  text-align: left;
+  position: relative;
+  z-index: 1;
+}
+.ticks {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  height: 64px;
+  margin-top: 70px;
+  padding-left: var(--margin);
+  position: relative;
+  z-index: 1;
+}
+.ticks i {
+  width: 2px;
+  background: var(--bg);
+  display: block;
+}

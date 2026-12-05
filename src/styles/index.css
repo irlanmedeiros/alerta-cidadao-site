@@ -1,0 +1,17 @@
+/* Estilos globais, na ordem da página. responsive.css fica por último. */
+@import './base.css';
+@import './nav.css';
+@import './hero.css';
+@import './router.css';
+@import './how-it-works.css';
+@import './apps.css';
+@import './situations.css';
+@import './trust.css';
+@import './ai.css';
+@import './protection.css';
+@import './privacy.css';
+@import './faq.css';
+@import './cta.css';
+@import './footer.css';
+@import './motion.css';
+@import './responsive.css';

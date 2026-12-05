@@ -1,0 +1,61 @@
+/* ==========================================================================
+   DÚVIDAS
+   ========================================================================== */
+.faq-list {
+  list-style: none;
+  margin: clamp(48px, 5vw, 80px) 0 0;
+  padding: 0;
+}
+.faq-list li {
+  border-top: 1px solid var(--line);
+}
+.faq-list li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.faq-list button {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 24px;
+  align-items: center;
+  width: 100%;
+  padding: 24px 0;
+  cursor: pointer;
+  font-size: clamp(19px, 1.6vw, 23px);
+  line-height: 1.35;
+}
+.faq-list button:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 4px;
+}
+.faq-list button .arrow-sq {
+  transition:
+    transform 0.25s var(--ease),
+    background 0.15s;
+}
+.faq-list button:hover .arrow-sq {
+  background: var(--red);
+}
+.faq-list button[aria-expanded='true'] .arrow-sq {
+  transform: rotate(90deg);
+  background: var(--red);
+}
+.faq-a {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.35s var(--ease);
+}
+.faq-a > div {
+  overflow: hidden;
+}
+.faq-a p {
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--fg-muted);
+  max-width: 68ch;
+  padding: 0 0 28px;
+}
+.faq-list button[aria-expanded='true'] + .faq-a {
+  grid-template-rows: 1fr;
+}

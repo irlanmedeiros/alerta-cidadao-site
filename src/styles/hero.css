@@ -1,0 +1,311 @@
+/* ==========================================================================
+   HERO — título à esquerda, à direita um chamado de verdade indo ao órgão
+   ========================================================================== */
+.hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background-color: var(--bg);
+  background-image:
+    var(--noise), radial-gradient(55% 60% at 82% 70%, rgba(234, 26, 35, 0.22), rgba(234, 26, 35, 0) 70%);
+  padding: 128px 0 72px;
+}
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: clamp(40px, 5vw, 88px);
+  align-items: center;
+}
+.hero h1 {
+  font-family: var(--font-heading);
+  font-size: clamp(40px, 5.3vw, 86px);
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+}
+.hero h1 .line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.05em;
+}
+.hero h1 .line > span {
+  display: inline-block;
+}
+.hero h1 .line:nth-child(2) {
+  color: var(--red);
+}
+.hero-sub {
+  font-size: clamp(18px, 1.45vw, 21px);
+  line-height: 1.5;
+  max-width: 40ch;
+  margin: 28px 0 0;
+  color: #dcd8d2;
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 36px;
+}
+.hero-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 40px;
+  font-size: 15px;
+  color: var(--fg-muted);
+}
+.hero-pill i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--red);
+  animation: ping 2s infinite;
+  flex: none;
+}
+@keyframes ping {
+  0% {
+    box-shadow: 0 0 0 0 rgba(234, 26, 35, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 12px rgba(234, 26, 35, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(234, 26, 35, 0);
+  }
+}
+.hero-orgs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin-top: 56px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fg-muted);
+}
+.hero-orgs b {
+  color: var(--fg);
+  font-weight: 700;
+  margin-right: 6px;
+}
+
+/* Palco: foto grande que troca conforme o tipo de chamado */
+.stage {
+  position: relative;
+}
+.stage-frame {
+  position: relative;
+  height: min(68vh, 620px);
+  min-height: 440px;
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.stage-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.06);
+  transition:
+    opacity 0.9s var(--ease),
+    transform 6s linear;
+}
+.stage-frame img.on {
+  opacity: 1;
+  transform: scale(1);
+}
+.stage-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 10, 10, 0.35) 0%,
+    rgba(10, 10, 10, 0) 28%,
+    rgba(10, 10, 10, 0) 50%,
+    rgba(10, 10, 10, 0.78) 100%
+  );
+  pointer-events: none;
+}
+.stage-place {
+  position: absolute;
+  z-index: 2;
+  top: 18px;
+  left: 18px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(10, 10, 10, 0.6);
+  backdrop-filter: blur(6px);
+  padding: 6px 11px;
+  border-radius: 999px;
+}
+
+/* Cartão do chamado, no estilo do app */
+.ticket {
+  position: absolute;
+  z-index: 3;
+  left: -48px;
+  bottom: 96px;
+  width: min(340px, 82%);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 18px;
+  padding: 18px 18px 16px;
+  outline: 6px solid var(--bg);
+}
+.ticket-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+.ticket h2 {
+  font-family: var(--font-heading);
+  font-size: 24px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 12px 0 14px;
+}
+.ticket-to {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--paper-2);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.ticket-to .go {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--red);
+  color: #fff;
+  flex: none;
+}
+.ticket-to .go svg {
+  width: 16px;
+  height: 16px;
+}
+.ticket-to small {
+  display: block;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.ticket-to b {
+  display: block;
+  font-size: 16px;
+  line-height: 1.2;
+}
+.ticket-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 14px;
+}
+.ticket-steps span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.ticket-steps span::before {
+  content: '';
+  display: block;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--paper-3);
+  margin-bottom: 7px;
+}
+.ticket-steps span.done::before {
+  background: var(--green);
+}
+.ticket-steps span.now::before {
+  background: linear-gradient(90deg, var(--red) 50%, var(--paper-3) 50%);
+  background-size: 200% 100%;
+  animation: fillbar 1.6s linear infinite;
+}
+.ticket-steps span.now {
+  color: var(--ink);
+}
+@keyframes fillbar {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+.ticket .swap {
+  transition:
+    opacity 0.35s var(--ease),
+    transform 0.35s var(--ease);
+}
+.ticket.out .swap {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+/* Abas: escolha o tipo e veja o destino */
+.stage-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 14px;
+}
+.stage-tabs button {
+  position: relative;
+  overflow: hidden;
+  text-align: left;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fg-muted);
+  background: var(--surface);
+  border: 0;
+  border-radius: 12px;
+  padding: 12px 14px 14px;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+  min-height: 48px;
+}
+.stage-tabs button:hover {
+  background: var(--raised);
+  color: var(--fg);
+}
+.stage-tabs button[aria-selected='true'] {
+  background: var(--raised);
+  color: var(--fg);
+}
+.stage-tabs button i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 0;
+  background: var(--red);
+}
+.stage-tabs button[aria-selected='true'] i {
+  animation: tabfill var(--dur, 5s) linear forwards;
+}
+.stage.paused .stage-tabs button[aria-selected='true'] i {
+  animation: none;
+  width: 100%;
+}
+@keyframes tabfill {
+  to {
+    width: 100%;
+  }
+}

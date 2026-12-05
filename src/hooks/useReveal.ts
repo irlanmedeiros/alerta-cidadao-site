@@ -1,0 +1,41 @@
+import { useEffect } from 'react'
+
+/**
+ * Revela os elementos com a classe `.rv` quando entram na tela (ou já ficaram para trás,
+ * caso o usuário role rápido). Irmãos entram em cascata, 70 ms de diferença.
+ * Usa rolagem + requestAnimationFrame em vez de IntersectionObserver de propósito:
+ * assim nada fica escondido depois de um salto por âncora.
+ */
+export function useReveal() {
+  useEffect(() => {
+    let pending = Array.from(document.querySelectorAll<HTMLElement>('.rv:not(.in)'))
+    const reveal = () => {
+      const lim = innerHeight * 0.94
+      pending = pending.filter((el) => {
+        if (el.getBoundingClientRect().top > lim) return true
+        const sibs = Array.from(el.parentElement?.children ?? []).filter(
+          (x) => x.classList.contains('rv') && !x.classList.contains('in'),
+        )
+        el.style.transitionDelay = Math.min(Math.max(0, sibs.indexOf(el)), 6) * 70 + 'ms'
+        el.classList.add('in')
+        return false
+      })
+    }
+    let ticking = false
+    const onScroll = () => {
+      if (ticking) return
+      ticking = true
+      requestAnimationFrame(() => {
+        reveal()
+        ticking = false
+      })
+    }
+    addEventListener('scroll', onScroll, { passive: true })
+    addEventListener('resize', reveal)
+    reveal()
+    return () => {
+      removeEventListener('scroll', onScroll)
+      removeEventListener('resize', reveal)
+    }
+  }, [])
+}

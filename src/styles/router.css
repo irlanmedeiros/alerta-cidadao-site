@@ -1,0 +1,200 @@
+/* ==========================================================================
+   PARA ONDE VAI — palavra gigante + painel interativo por cima
+   ========================================================================== */
+.router {
+  position: relative;
+  background-color: var(--bg);
+  background-image: var(--noise);
+  padding: clamp(80px, 9vw, 140px) 0 clamp(100px, 11vw, 160px);
+  overflow: hidden;
+}
+.router-head {
+  text-align: center;
+  max-width: 1180px;
+  margin: 0 auto clamp(30px, 4vw, 56px);
+  padding: 0 var(--margin);
+}
+.router-head .sub {
+  margin-left: auto;
+  margin-right: auto;
+}
+.router-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 660px;
+}
+.giant {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  text-align: center;
+  font-family: var(--font-heading);
+  font-size: clamp(90px, 17vw, 290px);
+  line-height: 0.85;
+  letter-spacing: -0.05em;
+  color: var(--red);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+.links {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.links span {
+  position: absolute;
+  height: 1px;
+  background: var(--red);
+  transform-origin: left center;
+  opacity: 0.8;
+}
+.links span::before,
+.links span::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--red);
+}
+.links span::before {
+  left: -3px;
+}
+.links span::after {
+  right: -3px;
+}
+.panel {
+  position: relative;
+  z-index: 2;
+  width: min(560px, calc(100% - 40px));
+  background: rgba(22, 22, 22, 0.74);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 22px;
+  padding: 20px;
+  font-size: 15px;
+}
+.panel-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  padding: 0 4px;
+}
+.panel-top b {
+  font-size: 15px;
+}
+.panel-top span {
+  font-size: 13px;
+  color: var(--fg-muted);
+}
+.opts {
+  display: grid;
+  gap: 7px;
+}
+.opt {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 18px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 16px;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    transform 0.15s;
+}
+.opt:hover {
+  background: rgba(255, 255, 255, 0.13);
+}
+.opt:active {
+  transform: scale(0.99);
+}
+.opt:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 2px;
+}
+.opt[aria-pressed='true'] {
+  background: var(--paper);
+  color: var(--ink);
+}
+.opt small {
+  font-size: 13px;
+  color: var(--fg-muted);
+}
+.opt[aria-pressed='true'] small {
+  color: var(--ink-muted);
+}
+.opt .em {
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--red-deep);
+  padding: 3px 8px;
+  border-radius: 99px;
+}
+.result {
+  margin-top: 12px;
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 16px 18px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 14px;
+  align-items: center;
+}
+.result .to {
+  font-family: var(--font-heading);
+  font-size: 26px;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  transition: opacity 0.18s;
+}
+.result .proto {
+  font-family: var(--font-data);
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.result .note {
+  grid-column: 1 / -1;
+  font-size: 14px;
+  color: var(--ink-muted);
+  margin-top: 4px;
+  transition: opacity 0.18s;
+}
+.result.swap .to,
+.result.swap .note {
+  opacity: 0;
+}
+.go {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--red);
+  color: #fff;
+}
+.go svg {
+  width: 18px;
+  height: 18px;
+}
+.router-note {
+  text-align: center;
+  font-size: 14px;
+  color: var(--fg-muted);
+  margin-top: 24px;
+  padding: 0 var(--margin);
+}

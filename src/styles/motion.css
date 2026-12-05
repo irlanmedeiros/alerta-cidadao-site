@@ -1,0 +1,70 @@
+/* ==========================================================================
+   MOVIMENTO
+   ========================================================================== */
+.js .rv {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.8s var(--ease),
+    transform 0.8s var(--ease);
+}
+.js .rv.in {
+  opacity: 1;
+  transform: none;
+}
+.js .hero h1 .line > span {
+  transform: translateY(108%);
+  transition: transform 1s var(--ease);
+}
+.js .hero h1 .line:nth-child(2) > span {
+  transition-delay: 0.12s;
+}
+.js .hero.ready h1 .line > span {
+  transform: none;
+}
+.js .hero .fu {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.8s var(--ease) 0.55s,
+    transform 0.8s var(--ease) 0.55s;
+}
+.js .hero.ready .fu {
+  opacity: 1;
+  transform: none;
+}
+.js .stage {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 1s var(--ease) 0.3s,
+    transform 1.2s var(--ease) 0.3s;
+}
+.js .hero.ready .stage {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .js .rv,
+  .js .hero h1 .line > span,
+  .js .hero .fu,
+  .js .stage {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .a-scan,
+  .a-bar,
+  .a-blink,
+  .a-rise,
+  .a-grow,
+  .a-sq,
+  .hero-pill i,
+  .ticket-steps span.now::before {
+    animation: none !important;
+  }
+}
