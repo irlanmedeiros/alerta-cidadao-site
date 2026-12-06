@@ -18,10 +18,18 @@ export default function Hero() {
   const [paused, setPaused] = useState(false)
   const swapTimer = useRef<number>(undefined)
 
-  // dispara as animações de entrada depois do primeiro paint
+  // dispara as animações de entrada depois do primeiro paint. O timeout é reserva para quando
+  // o navegador não pinta quadros (aba aberta em segundo plano): o hero nunca fica vazio.
   useEffect(() => {
-    const id = requestAnimationFrame(() => requestAnimationFrame(() => setReady(true)))
-    return () => cancelAnimationFrame(id)
+    let inner = 0
+    const go = () => setReady(true)
+    const outer = requestAnimationFrame(() => (inner = requestAnimationFrame(go)))
+    const fallback = window.setTimeout(go, 600)
+    return () => {
+      cancelAnimationFrame(outer)
+      cancelAnimationFrame(inner)
+      clearTimeout(fallback)
+    }
   }, [])
 
   const show = (i: number) => {

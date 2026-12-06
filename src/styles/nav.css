@@ -2,18 +2,39 @@
    NAV
    ========================================================================== */
 .nav {
-  position: absolute;
+  --nav-h: 96px;
+  position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 20;
+  z-index: 50;
+  transition:
+    background 0.3s,
+    box-shadow 0.3s,
+    backdrop-filter 0.3s;
+}
+.nav.scrolled {
+  background: rgba(10, 10, 10, 0.82);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.nav.scrolled {
+  --nav-h: 72px;
+}
+/* sem backdrop-filter com o menu aberto: ele faria o painel fixo se prender ao header */
+.nav.open {
+  background: var(--bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 .nav .wrap {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 96px;
+  height: var(--nav-h);
   gap: 24px;
+  transition: height 0.3s var(--ease);
 }
 .brand {
   display: flex;
@@ -33,7 +54,7 @@
   line-height: 1;
   letter-spacing: -0.01em;
 }
-.nav ul {
+.nav-links ul {
   list-style: none;
   display: flex;
   gap: 4px;
@@ -42,8 +63,9 @@
   background: rgba(255, 255, 255, 0.07);
   border-radius: 999px;
 }
-.nav ul a {
+.nav-links ul a {
   display: block;
+  white-space: nowrap;
   text-decoration: none;
   font-size: 15px;
   font-weight: 500;
@@ -54,12 +76,160 @@
     color 0.15s,
     background 0.15s;
 }
-.nav ul a:hover {
+.nav-links ul a:hover {
   color: var(--fg);
   background: rgba(255, 255, 255, 0.1);
+}
+.nav-end {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 .nav .btn {
   min-height: 46px;
   padding: 0 20px;
   font-size: 15px;
+}
+
+/* Botão de menu (só abaixo de 1280 px) */
+.menu-btn {
+  display: none;
+  position: relative;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.menu-btn:hover {
+  background: rgba(255, 255, 255, 0.17);
+}
+.menu-btn i {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--fg);
+  transition: transform 0.3s var(--ease);
+}
+.menu-btn i:first-child {
+  transform: translateY(-4px);
+}
+.menu-btn i:last-child {
+  transform: translateY(4px);
+}
+.menu-btn[aria-expanded='true'] i:first-child {
+  transform: rotate(45deg);
+}
+.menu-btn[aria-expanded='true'] i:last-child {
+  transform: rotate(-45deg);
+}
+
+/* Painel do menu do celular */
+.menu {
+  position: fixed;
+  inset: 0;
+  top: var(--nav-h);
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding: 24px var(--margin) calc(32px + env(safe-area-inset-bottom));
+  background: var(--bg);
+  background-image:
+    radial-gradient(120% 60% at 100% 100%, rgba(234, 26, 35, 0.22), transparent 60%), var(--noise);
+  overflow-y: auto;
+  opacity: 1;
+  transition: opacity 0.25s;
+}
+.menu[hidden] {
+  display: none;
+}
+.menu ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.menu li {
+  border-bottom: 1px solid var(--line);
+  transition:
+    opacity 0.4s var(--ease),
+    transform 0.4s var(--ease);
+}
+.menu a:not(.btn) {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 16px 0;
+  text-decoration: none;
+  font-family: var(--font-heading);
+  font-size: clamp(24px, 6.4vw, 40px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.menu a:not(.btn):hover,
+.menu a:not(.btn):focus-visible {
+  color: var(--red-text);
+}
+.menu small {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--red-text);
+}
+.menu .btn {
+  align-self: flex-start;
+  min-height: 52px;
+  padding: 0 26px;
+  font-size: 16px;
+}
+@starting-style {
+  .menu {
+    opacity: 0;
+  }
+  .menu li {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (max-width: 1279px) {
+  .nav-links {
+    display: none;
+  }
+  .menu-btn {
+    display: inline-block;
+  }
+}
+@media (max-width: 720px) {
+  .nav {
+    --nav-h: 76px;
+  }
+  .nav.scrolled {
+    --nav-h: 64px;
+  }
+}
+@media (max-width: 360px) {
+  /* no celular pequeno o "Baixar o app" fica no menu e no hero */
+  .nav-end .btn {
+    display: none;
+  }
+}
+@media (min-width: 1280px) {
+  .menu {
+    display: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav,
+  .nav .wrap,
+  .menu,
+  .menu li,
+  .menu-btn i {
+    transition: none;
+  }
 }

@@ -2,9 +2,6 @@
    RESPONSIVO
    ========================================================================== */
 @media (max-width: 1180px) {
-  .nav ul {
-    display: none;
-  }
   .hero-grid {
     grid-template-columns: 1fr;
   }
@@ -93,9 +90,6 @@
   body {
     font-size: 16px;
   }
-  .nav .wrap {
-    height: 76px;
-  }
   .brand img {
     width: 34px;
     height: 34px;
@@ -103,10 +97,14 @@
   .brand b {
     font-size: 16px;
   }
-  .nav .btn {
+  .nav-end .btn {
     min-height: 44px;
     padding: 0 16px;
     font-size: 14px;
+  }
+  .menu-btn {
+    width: 44px;
+    height: 44px;
   }
   .hero {
     min-height: auto;
@@ -189,9 +187,20 @@
   .case-media .ui .dash {
     width: 640px;
   }
+  /* painel: reduz o print inteiro em vez de cortá-lo */
+  #painel .case-media {
+    min-height: 0;
+    padding: 28px 16px;
+  }
   #painel .case-media .ui {
-    left: 20px !important;
+    position: relative;
+    left: auto !important;
+    top: auto !important;
     transform: none;
+  }
+  #painel .case-media .ui .dash {
+    width: 640px;
+    zoom: 0.5;
   }
   .inset {
     display: none;
@@ -266,5 +275,28 @@
   }
   .ticks {
     gap: 8px;
+  }
+}
+@media (max-width: 480px) {
+  #painel .case-media .ui .dash {
+    zoom: 0.46;
+  }
+}
+@media (max-width: 400px) {
+  .perm-card {
+    padding: 22px 14px;
+  }
+  .perm {
+    grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr));
+  }
+  .perm > div {
+    padding: 10px 4px;
+    font-size: 12px;
+  }
+  .perm .h {
+    font-size: 12px;
+  }
+  #painel .case-media .ui .dash {
+    zoom: 0.42;
   }
 }
