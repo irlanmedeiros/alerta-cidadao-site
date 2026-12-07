@@ -8,3 +8,5 @@ _local/
 .taste-skill/
 tsconfig.tsbuildinfo
 coverage
+
+.vercel
