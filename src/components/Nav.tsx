@@ -1,10 +1,18 @@
 import { useEffect, useState } from 'react'
 import { img } from '../assets/img'
-import { navLinks } from '../data/content'
+import { PRESENTATION_URL, navLinks } from '../data/content'
+
+function PlayIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />
+    </svg>
+  )
+}
 
 /**
  * Barra de navegação fixa no topo. Transparente sobre o hero; ganha fundo ao rolar.
- * Abaixo de 1280 px os links somem e entra o botão de menu, que abre um painel de tela cheia.
+ * Abaixo de 1400 px os links somem e entra o botão de menu, que abre um painel de tela cheia.
  */
 export default function Nav() {
   const [open, setOpen] = useState(false)
@@ -32,7 +40,7 @@ export default function Nav() {
 
   // se a janela crescer até o layout de desktop, fecha o menu
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1280px)')
+    const mq = window.matchMedia('(min-width: 1400px)')
     const on = () => mq.matches && setOpen(false)
     mq.addEventListener('change', on)
     return () => mq.removeEventListener('change', on)
@@ -61,6 +69,10 @@ export default function Nav() {
           </ul>
         </nav>
         <div className="nav-end">
+          <a className="btn btn-present" href={PRESENTATION_URL}>
+            <PlayIcon />
+            Apresentação
+          </a>
           <a className="btn" href="#baixar" onClick={close}>
             Baixar o app
           </a>
@@ -88,9 +100,15 @@ export default function Nav() {
             </li>
           ))}
         </ul>
-        <a className="btn" href="#baixar" onClick={close}>
-          Baixar o app
-        </a>
+        <div className="menu-actions">
+          <a className="btn btn-present" href={PRESENTATION_URL}>
+            <PlayIcon />
+            Apresentação
+          </a>
+          <a className="btn" href="#baixar" onClick={close}>
+            Baixar o app
+          </a>
+        </div>
       </nav>
     </header>
   )

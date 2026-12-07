@@ -91,7 +91,31 @@
   font-size: 15px;
 }
 
-/* Botão de menu (só abaixo de 1280 px) */
+/* Botão que abre a apresentação em cenas */
+.btn-present {
+  background: transparent;
+  color: var(--fg);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.28);
+}
+.btn-present:hover {
+  background: rgba(234, 26, 35, 0.14);
+  box-shadow: inset 0 0 0 1.5px var(--red);
+}
+.btn-present svg {
+  width: 14px;
+  height: 14px;
+  color: var(--red-text);
+}
+.nav .btn-present {
+  padding: 0 18px 0 16px;
+}
+.menu-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Botão de menu (só abaixo de 1400 px) */
 .menu-btn {
   display: none;
   position: relative;
@@ -197,7 +221,7 @@
   }
 }
 
-@media (max-width: 1279px) {
+@media (max-width: 1399px) {
   .nav-links {
     display: none;
   }
@@ -206,6 +230,10 @@
   }
 }
 @media (max-width: 720px) {
+  /* no celular a apresentação fica no menu */
+  .nav-end .btn-present {
+    display: none;
+  }
   .nav {
     --nav-h: 76px;
   }
@@ -219,7 +247,7 @@
     display: none;
   }
 }
-@media (min-width: 1280px) {
+@media (min-width: 1400px) {
   .menu {
     display: none !important;
   }

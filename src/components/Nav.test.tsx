@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { navLinks } from '../data/content'
+import { PRESENTATION_URL, navLinks } from '../data/content'
 import Nav from './Nav'
 
 const menuButton = () => screen.getByRole('button', { name: /menu/i })
@@ -14,6 +14,15 @@ describe('Nav', () => {
     const links = within(main).getAllByRole('link')
     expect(links.map((a) => a.getAttribute('href'))).toEqual(navLinks.map(([h]) => h))
     expect(screen.getAllByRole('link', { name: 'Baixar o app' })[0]).toHaveAttribute('href', '#baixar')
+  })
+
+  it('tem o botão Apresentação no topo e no menu do celular, apontando para a apresentação', async () => {
+    const user = userEvent.setup()
+    render(<Nav />)
+    expect(screen.getByRole('link', { name: 'Apresentação' })).toHaveAttribute('href', PRESENTATION_URL)
+    await user.click(menuButton())
+    const menu = screen.getByRole('navigation', { name: 'Menu' })
+    expect(within(menu).getByRole('link', { name: 'Apresentação' })).toHaveAttribute('href', '/apresentacao/')
   })
 
   it('começa com o menu do celular fechado', () => {

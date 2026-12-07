@@ -6,6 +6,28 @@ Landing page informativa do Alerta Cidadão: o que é, como funciona, os três a
 Feita em **React 19 + Vite + TypeScript**, a mesma base do painel admin. Sem biblioteca de UI:
 o visual está todo em CSS próprio, separado por seção.
 
+## Apresentação (`/apresentacao/`)
+
+O botão **Apresentação** no topo do site (e no menu do celular) abre uma apresentação em cenas,
+em tela cheia, para reuniões com investidores e clientes. Ela foi pensada para ser conduzida
+**com um único botão**: quem apresenta só aperta "avançar".
+
+- **Avançar:** botão "Avançar" na tela, seta →, Page Down (o padrão dos passadores de slides),
+  espaço ou Enter. **Voltar:** ←, Page Up ou o botão de seta. Home/End vão ao início e ao fim.
+  No celular e no tablet, deslizar para os lados.
+- **Etapas dentro da cena:** "Como funciona" passa pelas quatro etapas (você registra, o sistema
+  avalia, vai ao órgão certo, você acompanha) a cada clique, sem precisar clicar em cada uma.
+  Os quadros de três colunas (módulos de IA e "O que tem no sistema") revelam uma coluna por vez.
+- **Cena automática:** "Do celular à central" toca sozinha (celular → triagem por IA → painel).
+- **Atalhos:** F liga a tela cheia. O cursor some com o mouse parado. Cada cena tem endereço
+  próprio (ex.: `/apresentacao/#gestao`) para abrir direto nela.
+- **Efeitos:** fundo de rede com pulsos, varredura e falha digital nas trocas de cena, textos que
+  "decodificam", números que contam, mira sobre as fotos. Com "reduzir movimento" ativado no
+  sistema, tudo aparece sem animação.
+
+Código em `src/presentation/` (`scenes.tsx` tem o texto de cada cena) e entrada em
+`apresentacao/index.html`.
+
 ## Rodar
 
 ```bash
@@ -31,14 +53,16 @@ Vitest com jsdom e Testing Library. Os testes ficam ao lado do código (`*.test.
 | --- | --- |
 | `src/data/content.test.ts` | formato e validação de protocolo, consistência dos dados (regras, cenas, FAQ, menu) |
 | `src/hooks/hooks.test.tsx` | `useReducedMotion` e `useReveal` (revelação, cascata de 70 ms, rolagem, limpeza) |
-| `src/components/Nav.test.tsx` | menu do celular (abrir, fechar por link/Esc, travar rolagem), fundo ao rolar |
+| `src/components/Nav.test.tsx` | menu do celular (abrir, fechar por link/Esc, travar rolagem), fundo ao rolar, botão Apresentação |
 | `src/components/Hero.test.tsx` | troca automática das cenas, protocolo, pausa ao clicar, "reduzir movimento" |
 | `src/components/RouterSection.test.tsx` | "Para onde vai o meu chamado?": destino, selo de emergência, cliques rápidos |
 | `src/components/interactive.test.tsx` | Como funciona, Dúvidas, Proteção (animação do anel) e consulta de protocolo |
 | `src/App.test.tsx` | página inteira: ordem das seções, âncoras válidas, ids únicos, h1, alt, botões |
+| `src/presentation/Presentation.test.tsx` | apresentação: avançar/voltar (botão, teclado, passador, deslize), etapas, endereço por cena, fluxo automático |
+| `src/presentation/fx.test.tsx` | fundo animado, relógio, cursor parado, tela cheia |
 
 `src/test/setup.ts` simula o que o jsdom não tem (`matchMedia`, `IntersectionObserver`,
-`Element.animate`). O GitHub Actions (`.github/workflows/ci.yml`) roda typecheck, testes e build
+`Element.animate`, canvas). O GitHub Actions (`.github/workflows/ci.yml`) roda typecheck, testes e build
 em todo push e pull request.
 
 ## Publicar
@@ -61,6 +85,7 @@ gerenciador pelo arquivo de lock.
 
 ```
 index.html                  HTML base, fontes do Google e a classe .js (antes do primeiro paint)
+apresentacao/index.html     entrada da apresentação em cenas
 public/favicon.svg          logo
 src/
   main.tsx, App.tsx         entrada e ordem das seções
@@ -75,6 +100,7 @@ src/
   hooks/useReducedMotion.ts respeita "reduzir movimento" do sistema
   styles/                   CSS por seção; index.css importa na ordem; responsive.css por último
   assets/img/               fotos de exemplo + credits.json com fonte e licença
+  presentation/             apresentação: cenas, navegação (useDeck), efeitos (fx), CSS próprio
 prototipo/index.html        protótipo original em HTML único (referência visual)
 ```
 
@@ -106,7 +132,7 @@ linhas, a segunda em vermelho e terminando com ponto.
   Ligar à API pública, se houver.
 - **SEO/compartilhamento.** `og:*` e `twitter:*` básicos estão no `index.html`. Com o domínio
   definido, falta `og:url`, `og:image` (1200×630, URL absoluta) e `sitemap`.
-- **Menu.** Acima de 1280 px os links ficam na barra; abaixo, no botão de menu (painel de tela
+- **Menu.** A partir de 1400 px os links ficam na barra; abaixo, no botão de menu (painel de tela
   cheia). A lista de links está em `navLinks` (`src/data/content.ts`).
 - **Animações.** Os elementos com `.rv` são revelados pelo `useReveal` (adiciona a classe `in`
   fora do React). Não deixe o React controlar a `className` de um elemento `.rv`, senão a

@@ -52,6 +52,8 @@ beforeEach(() => {
   globalThis.IntersectionObserver = window.IntersectionObserver
   Element.prototype.animate = vi.fn(() => ({ cancel: vi.fn() }) as unknown as Animation)
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo
+  // sem canvas no jsdom: o fundo animado da apresentação simplesmente não desenha
+  HTMLCanvasElement.prototype.getContext = vi.fn(() => null) as unknown as typeof HTMLCanvasElement.prototype.getContext
 })
 
 afterEach(() => {
