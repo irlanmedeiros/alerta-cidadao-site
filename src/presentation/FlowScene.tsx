@@ -1,54 +1,79 @@
 import { useEffect, useState } from 'react'
 import { img } from '../assets/img'
+import praca from '../assets/img/praca-banco.svg'
 import type { SceneProps } from './scenes'
 
-/** Fases da demonstração "Do celular à central" (tocam sozinhas quando a cena entra). */
+const PROTOCOL = 'CHM-2026-004817'
+
+/** Fases da demonstração "Do celular à Guarda" (tocam sozinhas quando a cena entra). */
 export const flowPhases = [
   {
     id: 'capture',
-    hold: 1800,
-    phone: 'Foto anexada',
-    desk: 'Fila de atendimento',
-    caption: 'O cidadão registra o descarte como “Outros” e anexa a foto do local.',
+    hold: 2100,
+    phone: 'Vídeo anexado',
+    desk: 'Fila da central',
+    field: 'Aguardando despacho',
+    caption: 'Um morador registra o dano a um banco da praça e anexa um vídeo.',
   },
   {
     id: 'send',
-    hold: 1900,
-    phone: 'Enviando registro',
-    desk: 'Fila de atendimento',
-    caption: 'O celular envia o relato, a foto e o GPS. O registro ganha um protocolo.',
+    hold: 2000,
+    phone: 'Enviando o relato',
+    desk: 'Fila da central',
+    field: 'Aguardando despacho',
+    caption: 'O celular envia o relato, o vídeo e a localização. O cidadão recebe um protocolo.',
   },
   {
     id: 'filter',
-    hold: 2600,
+    hold: 2800,
     phone: 'Protocolo gerado',
-    desk: 'Fila de atendimento',
-    caption: 'A triagem confere a origem da foto, a coerência do GPS e os sinais de repetição.',
+    desk: 'Fila da central',
+    field: 'Aguardando despacho',
+    caption: 'A triagem verifica a origem do vídeo, a localização informada e sinais de repetição.',
   },
   {
     id: 'classify',
-    hold: 2100,
+    hold: 2700,
     phone: 'Registro recebido',
-    desk: 'Fila de atendimento',
-    caption: 'Neste exemplo de alta confiança, a IA reclassifica “Outros” como “Lixo acumulado”.',
+    desk: 'Fila da central',
+    field: 'Aguardando despacho',
+    caption:
+      'O relato entrou como “Outros”. A IA identifica indícios de dano ao patrimônio e sugere essa categoria à central.',
   },
   {
     id: 'route',
-    hold: 1900,
-    phone: 'Encaminhando',
+    hold: 2200,
+    phone: 'Encaminhado à Guarda',
     desk: 'Recebendo o chamado',
-    caption: 'A regra de encaminhamento do município direciona o protocolo à limpeza urbana.',
+    field: 'Aguardando despacho',
+    caption: 'A regra de encaminhamento envia o registro de segurança à central da Guarda de João Pessoa.',
   },
   {
     id: 'receive',
+    hold: 3000,
+    phone: 'Recebido na central',
+    desk: 'Operador em avaliação',
+    field: 'Aguardando despacho',
+    caption: 'O operador abre o protocolo, assiste ao vídeo e confere onde o fato foi relatado.',
+  },
+  {
+    id: 'dispatch',
+    hold: 2300,
+    phone: 'Em atendimento',
+    desk: 'Equipe despachada',
+    field: 'Recebendo o chamado',
+    caption: 'Após avaliar a ocorrência, o operador despacha a equipe pelo sistema.',
+  },
+  {
+    id: 'field',
     hold: 0,
-    phone: 'Encaminhado à prefeitura',
-    desk: 'Disponível para atendimento',
-    caption: 'A equipe recebe foto, localização e relato. O cidadão acompanha o mesmo protocolo.',
+    phone: 'Em atendimento',
+    desk: 'Recebimento confirmado',
+    field: 'Protocolo e local recebidos',
+    caption:
+      'O agente recebe o vídeo e a localização. A central vê a confirmação, e o cidadão acompanha o andamento pelo protocolo.',
   },
 ] as const
-
-const PROTOCOL = 'CHM-2026-004818'
 
 export default function FlowScene({ active, reduce }: SceneProps) {
   const last = flowPhases.length - 1
@@ -67,6 +92,7 @@ export default function FlowScene({ active, reduce }: SceneProps) {
   }, [active, reduce, phase, last])
 
   const ph = flowPhases[phase]
+  const inbox = phase < 5 ? '0 novos' : phase === 5 ? '1 novo' : 'Em atendimento'
   const done = flowPhases
     .slice(0, phase + 1)
     .map((p) => p.id)
@@ -76,12 +102,12 @@ export default function FlowScene({ active, reduce }: SceneProps) {
     <div className="cx" data-phase={ph.id} data-done={done}>
       <div className="cx-heading">
         <div>
-          <p className="p-kicker">Triagem de um chamado</p>
+          <p className="p-kicker">Ocorrência de segurança pública</p>
           <h2>
-            Do celular <em>à central.</em>
+            Do celular <em>à Guarda.</em>
           </h2>
         </div>
-        <span className="p-demo">Demonstração ilustrativa</span>
+        <span className="p-demo">Fluxo proposto · João Pessoa</span>
       </div>
 
       <div className="cx-stage" aria-hidden="true">
@@ -101,14 +127,14 @@ export default function FlowScene({ active, reduce }: SceneProps) {
                 <b>Novo chamado</b>
               </div>
               <div className="cx-capture">
-                <img src={img.rio} alt="" />
+                <img src={praca} alt="" />
                 <i className="cx-target" />
                 <i className="cx-scan" />
-                <span>Foto do local</span>
+                <span>Vídeo ilustrativo</span>
               </div>
               <div className="cx-message">
                 <small>Relato · Outros</small>
-                <p>“Tem lixo acumulado debaixo da ponte.”</p>
+                <p>“Estão danificando um banco aqui na praça.”</p>
                 <span className="cx-gps">
                   <i /> Localização anexada
                 </span>
@@ -164,7 +190,7 @@ export default function FlowScene({ active, reduce }: SceneProps) {
             </div>
             <div className="cx-checks">
               <div>
-                <span>Origem da foto</span>
+                <span>Origem do vídeo</span>
                 <b>App do cidadão</b>
               </div>
               <div>
@@ -177,8 +203,8 @@ export default function FlowScene({ active, reduce }: SceneProps) {
               </div>
             </div>
             <div className="cx-result">
-              <small>Tipo reconhecido</small>
-              <b>Lixo acumulado</b>
+              <small>Sugestão de triagem</small>
+              <b>Relato de dano em praça</b>
             </div>
           </div>
         </div>
@@ -193,20 +219,20 @@ export default function FlowScene({ active, reduce }: SceneProps) {
         <div className="cx-unit cx-dest">
           <h3 className="cx-node">
             <span />
-            Painel da prefeitura
+            Central da Guarda · JP
           </h3>
           <div className="cx-monitor">
             <div className="cx-window">
               <i />
-              <span>Central de atendimento</span>
+              <span>Painel da Guarda Civil Metropolitana</span>
             </div>
             <div className="cx-inbox">
               <div className="cx-inbox-head">
                 <div>
-                  <small>Órgão responsável</small>
-                  <h4>Limpeza urbana</h4>
+                  <small>Órgão destinatário</small>
+                  <h4>Guarda Municipal</h4>
                 </div>
-                <b>{ph.id === 'receive' ? '1 novo' : '0 novos'}</b>
+                <b>{inbox}</b>
               </div>
               <div className="cx-slot">
                 <div className="cx-waiting">
@@ -214,10 +240,10 @@ export default function FlowScene({ active, reduce }: SceneProps) {
                   <span>Aguardando o envio</span>
                 </div>
                 <div className="cx-received">
-                  <img src={img.rio} alt="" />
+                  <img src={praca} alt="" />
                   <div>
                     <small>Novo chamado</small>
-                    <strong>Lixo acumulado</strong>
+                    <strong>Relato de dano em praça</strong>
                     <span>{PROTOCOL}</span>
                   </div>
                 </div>
@@ -229,6 +255,15 @@ export default function FlowScene({ active, reduce }: SceneProps) {
             </div>
           </div>
           <div className="cx-stand" />
+          <div className="cx-field">
+            <span className="cx-field-ico">
+              <i />
+            </span>
+            <div>
+              <small>Aplicativo do agente</small>
+              <b>{ph.field}</b>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -242,7 +277,9 @@ export default function FlowScene({ active, reduce }: SceneProps) {
           {ph.caption}
         </p>
       </div>
-      <p className="p-credit">Foto reenquadrada do Rio Acari · Tânia Rêgo/Agência Brasil · CC BY 3.0 BR</p>
+      <p className="p-credit">
+        Cenário e registros fictícios · Proposta de integração com a Guarda Municipal de João Pessoa
+      </p>
     </div>
   )
 }

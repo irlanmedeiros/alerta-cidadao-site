@@ -1,6 +1,4 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { img } from '../assets/img'
-import { howSteps, howTimeline } from '../data/content'
 import { CountUp, Decode } from './fx'
 import FlowScene from './FlowScene'
 
@@ -18,7 +16,48 @@ export type Scene = {
   Body: (p: SceneProps) => ReactNode
 }
 
+/** O mesmo chamado acompanha a apresentação inteira. */
 const PROTOCOL = 'CHM-2026-004817'
+
+/** Etapas da cena "Como funciona", no exemplo da praça em João Pessoa. */
+export const guardaSteps: { title: string; text: string; tag: string; sub: string; on: number }[] = [
+  {
+    title: 'O cidadão registra',
+    text: 'Descrição, vídeo ou foto e localização, com ou sem cadastro. O protocolo sai na hora.',
+    tag: 'Recebido',
+    sub: 'Banco danificado na praça',
+    on: 1,
+  },
+  {
+    title: 'O sistema avalia',
+    text: 'Origem da mídia, GPS e repetições formam uma pontuação de confiança que ajuda a ordenar a fila.',
+    tag: 'Alta confiança',
+    sub: 'Vídeo do app · GPS coerente · sem repetição',
+    on: 2,
+  },
+  {
+    title: 'Chega à central da Guarda',
+    text: 'A regra municipal envia as ocorrências de segurança em espaços públicos à central, que decide o despacho.',
+    tag: 'Encaminhado',
+    sub: 'Regra: segurança em praça → Guarda Municipal',
+    on: 3,
+  },
+  {
+    title: 'O cidadão acompanha',
+    text: 'Pelo protocolo, cada etapa aparece com data e hora. As anotações internas da equipe ficam só com a Guarda.',
+    tag: 'Em atendimento',
+    sub: 'Equipe no local',
+    on: 5,
+  },
+]
+
+const guardaTimeline: [string, string][] = [
+  ['Relato registrado', '14:02'],
+  ['Confiança avaliada', '14:02'],
+  ['Recebido na central da Guarda', '14:03'],
+  ['Equipe despachada', '14:05'],
+  ['Equipe no local', '14:12'],
+]
 
 /* -------------------------------------------------------------------------- */
 
@@ -26,7 +65,7 @@ function Kicker({ children }: { children: string }) {
   return <p className="p-kicker">{children}</p>
 }
 
-function Demo({ children = 'Exemplo ilustrativo' }: { children?: string }) {
+function Demo({ children = 'Simulação' }: { children?: string }) {
   return <span className="p-demo">{children}</span>
 }
 
@@ -43,12 +82,23 @@ function Reticle() {
 }
 
 const Ico = {
-  water: <path d="M2.5 11q3-3 6 0t6 0 7 0M2.5 17q3-3 6 0t6 0 7 0M4.5 7 11 2l6.5 5" />,
+  pin: (
+    <>
+      <path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" />
+      <circle cx="12" cy="10" r="2.4" />
+    </>
+  ),
   check: <path d="m4 12 5 5L20 6" />,
   phone: (
     <>
       <rect x="6" y="2" width="12" height="20" rx="2.5" />
       <path d="M10 5h4m-3 14h2" />
+    </>
+  ),
+  lock: (
+    <>
+      <rect x="4" y="10" width="16" height="12" rx="2" />
+      <path d="M7 10V7a5 5 0 1 1 10 0v3m-5 5v3" />
     </>
   ),
 }
@@ -60,46 +110,87 @@ function Icon({ d }: { d: keyof typeof Ico }) {
   )
 }
 
+/** Coluna de quadro: rótulo, título e itens */
+function col(meta: string, title: string, items: string[]) {
+  return (
+    <>
+      <span className="meta">{meta}</span>
+      <h3>{title}</h3>
+      <ul>
+        {items.map((t) => (
+          <li key={t}>{t}</li>
+        ))}
+      </ul>
+    </>
+  )
+}
+
+/** Quadro de três colunas que aparecem uma por vez a cada clique. */
+function Matrix({ step, cols }: { step: number; cols: ReactNode[] }) {
+  return (
+    <div className="matrix">
+      {cols.map((c, i) => (
+        <article key={i} className={i <= step ? 'shown' : undefined} aria-hidden={i > step || undefined}>
+          {c}
+        </article>
+      ))}
+    </div>
+  )
+}
+
 /* -------------------------------------------------------------------------- */
 
 function Abertura({ active, reduce }: SceneProps) {
   return (
     <div className="hero-scene">
-      <div className="hero-photo">
-        <img src={img.samu} alt="Ambulâncias do SAMU estacionadas na rua" />
-        <Reticle />
-        <span className="hero-tag" aria-hidden="true">
-          <i /> SAMU · 192 · <Decode text="UNIDADE LOCALIZADA" active={active} reduce={reduce} delay={500} />
-        </span>
-      </div>
       <div className="hero-copy">
-        <Kicker>Gestão de ocorrências públicas</Kicker>
+        <Kicker>Proposta de integração · João Pessoa</Kicker>
         <h1 className="glitch">
-          Da ocorrência{' '}
-          <br />
-          <em>à resposta.</em>
+          Da praça à <br />
+          <em>central da Guarda.</em>
         </h1>
-        <p className="p-lead">O Alerta Cidadão conecta quem vê um problema na rua à equipe que pode resolvê-lo.</p>
+        <p className="p-lead">
+          Alerta Cidadão para a Guarda Civil Metropolitana de João Pessoa. Um protocolo conecta o relato da
+          população, a decisão da central e o atendimento em campo.
+        </p>
       </div>
-      <small className="p-credit hero-credit">Foto · Vinícius de Melo/VGDF · CC0</small>
+      <div className="hero-radar" aria-hidden="true">
+        <span className="hero-tag">
+          <i /> GCM · JOÃO PESSOA ·{' '}
+          <Decode text="CENTRAL ONLINE" active={active} reduce={reduce} delay={500} />
+        </span>
+        <div className="radar">
+          <span className="radar-sweep" />
+          <i className="blip b1" />
+          <i className="blip b2" />
+          <i className="blip b3" />
+          <b className="radar-core" />
+          <Reticle />
+        </div>
+        <p className="radar-label">Central da Guarda</p>
+        <div className="radar-stations">
+          <span>Cidadão</span>
+          <span>Central</span>
+          <span>Agente</span>
+        </div>
+      </div>
     </div>
   )
 }
 
 function ComoFunciona({ step }: SceneProps) {
-  const st = howSteps[step]
-  const last = step === howSteps.length - 1
+  const st = guardaSteps[step]
+  const last = step === guardaSteps.length - 1
   return (
     <div className="split">
       <div className="copy">
         <Kicker>Como funciona</Kicker>
         <h2>
-          Do celular{' '}
-          <br />
-          <em>ao órgão certo.</em>
+          Do celular <br />
+          <em>à central da Guarda.</em>
         </h2>
         <ol className="how-steps" aria-label="Etapas de um chamado">
-          {howSteps.map((s, i) => (
+          {guardaSteps.map((s, i) => (
             <li
               key={s.title}
               className={i === step ? 'now' : i < step ? 'done' : undefined}
@@ -117,19 +208,21 @@ function ComoFunciona({ step }: SceneProps) {
       <div className="how-device">
         <div className="device">
           <div className="device-top">
-            <span>9:41</span>
+            <span>14:02</span>
             <i />
           </div>
           <p className="device-title">Meus protocolos</p>
           <div className="device-card">
             <div className="device-row">
               <b className="mono">{PROTOCOL}</b>
-              <span className={'chip' + (last || step === 1 ? ' ok' : step === 2 ? ' warn' : '')}>{st.tag[0]}</span>
+              <span className={'chip' + (last || step === 1 ? ' ok' : step === 2 ? ' warn' : '')}>
+                {st.tag}
+              </span>
             </div>
-            <h3>Enchente</h3>
+            <h3>Dano em praça</h3>
             <p>{st.sub}</p>
             <ul className="device-tl">
-              {howTimeline.map(([label, time], k) => (
+              {guardaTimeline.map(([label, time], k) => (
                 <li key={label} className={k < st.on ? (k === st.on - 1 && !last ? 'now' : 'on') : undefined}>
                   <span>{label}</span>
                   <time>{time}</time>
@@ -138,10 +231,10 @@ function ComoFunciona({ step }: SceneProps) {
             </ul>
           </div>
           <div className="device-meter" aria-hidden="true">
-            <i style={{ width: ((step + 1) / howSteps.length) * 100 + '%' }} />
+            <i style={{ width: ((step + 1) / guardaSteps.length) * 100 + '%' }} />
           </div>
         </div>
-        <Demo>Tela do app do cidadão · exemplo</Demo>
+        <Demo>Tela do app do cidadão · simulação</Demo>
       </div>
     </div>
   )
@@ -151,15 +244,15 @@ function Registro({ active, reduce }: SceneProps) {
   return (
     <div className="split">
       <div className="copy">
-        <Kicker>O registro</Kicker>
+        <Kicker>Registro do cidadão</Kicker>
         <h2>
-          Uma moradora vê{' '}
-          <br />
-          <em>a rua alagar.</em>
+          Um pedido de apoio <br />
+          <em>chega da praça.</em>
         </h2>
         <p className="p-lead">
-          Ela abre o aplicativo, descreve o que está vendo e anexa uma foto. Assim que envia o relato, recebe um
-          protocolo. O registro pode ser feito mesmo sem cadastro.
+          Um morador relata que bancos de uma praça estão sendo danificados. Ele envia um vídeo e a
+          localização pelo celular. A central recebe a descrição original, e o morador guarda o protocolo para
+          acompanhar o atendimento.
         </p>
       </div>
       <div className="p-card">
@@ -169,13 +262,14 @@ function Registro({ active, reduce }: SceneProps) {
         </div>
         <div className="p-card-body">
           <span className="icon-tile">
-            <Icon d="water" />
+            <Icon d="pin" />
           </span>
-          <h3>Rua alagada</h3>
-          <p className="quote">“A água já cobre a calçada na esquina.”</p>
+          <span className="meta">Relato fictício · João Pessoa</span>
+          <h3>Pedido de apoio à Guarda</h3>
+          <p className="quote">“Estão danificando um banco aqui na praça.”</p>
           <div className="data-row">
-            <span>Registro</span>
-            <b>Foto e localização</b>
+            <span>Anexos</span>
+            <b>Vídeo e localização</b>
           </div>
           <div className="data-row">
             <span>Protocolo</span>
@@ -186,7 +280,7 @@ function Registro({ active, reduce }: SceneProps) {
         </div>
         <div className="p-card-foot">
           <Icon d="check" />
-          Recebido às 14h02
+          Recebido às 14h02 · Cadastro opcional
         </div>
       </div>
     </div>
@@ -197,20 +291,19 @@ function Encaminhamento({ active, reduce }: SceneProps) {
   return (
     <div className="split">
       <div className="copy">
-        <Kicker>O encaminhamento</Kicker>
+        <Kicker>Roteamento</Kicker>
         <h2>
-          O tipo do chamado{' '}
-          <br />
-          <em>indica o destino.</em>
+          A ocorrência entra <br />
+          <em>na fila da Guarda.</em>
         </h2>
         <p className="p-lead">
-          Neste exemplo, a regra do município envia o alagamento à Defesa Civil. A moradora pode relatar o problema
-          mesmo sem saber qual órgão atende aquela rua.
+          Na configuração proposta, os chamados de segurança em espaços municipais chegam à central da Guarda.
+          O atendente abre o ponto no mapa, confere o relato e decide qual encaminhamento a situação exige.
         </p>
       </div>
       <div className="p-card">
         <div className="p-card-head">
-          <span className="meta">Percurso do chamado</span>
+          <span className="meta">Rota do chamado</span>
           <Demo />
         </div>
         <div className="map">
@@ -229,7 +322,12 @@ function Encaminhamento({ active, reduce }: SceneProps) {
             <rect width="560" height="248" fill="#f4f2ec" />
             <rect width="560" height="248" fill="url(#p-blocks)" />
             <path d="M-20 40Q152 13 247 129T600 210" fill="none" stroke="#c9dbe0" strokeWidth="23" />
-            <path d="M-20 190 580 14M169-10l86 279M440-20l-49 289" stroke="#fbfaf7" strokeWidth="12" fill="none" />
+            <path
+              d="M-20 190 580 14M169-10l86 279M440-20l-49 289"
+              stroke="#fbfaf7"
+              strokeWidth="12"
+              fill="none"
+            />
             <path
               className="route"
               d="M102 169 208 136 226 153 389 105 424 77"
@@ -246,16 +344,16 @@ function Encaminhamento({ active, reduce }: SceneProps) {
             <circle cx="424" cy="77" r="11" fill="#ea1a23" stroke="#fff" strokeWidth="4" />
           </svg>
           <span className="map-coords" aria-hidden="true">
-            <Decode text="-15.7939 · -47.8828" active={active} reduce={reduce} delay={300} />
+            <Decode text="-7.1153 · -34.8610" active={active} reduce={reduce} delay={300} />
           </span>
         </div>
         <div className="p-card-body compact">
-          <span className="meta">Alagamento</span>
-          <h3>Defesa Civil</h3>
-          <p>O atendente recebe a foto, o relato e o ponto no mapa.</p>
+          <span className="meta">Destino configurado · Mapa ilustrativo</span>
+          <h3>Central da Guarda</h3>
+          <p>Possível dano ao patrimônio público.</p>
         </div>
         <div className="p-card-foot spread">
-          <span>Rota do protocolo</span>
+          <span>Mesmo protocolo</span>
           <span className="ticket">{PROTOCOL}</span>
         </div>
       </div>
@@ -265,23 +363,23 @@ function Encaminhamento({ active, reduce }: SceneProps) {
 
 function Atendimento() {
   const items: [string, string][] = [
-    ['14h02', 'Relato recebido'],
-    ['14h03', 'Encaminhado à Defesa Civil'],
-    ['14h20', 'Equipe a caminho'],
-    ['16h45', 'Atendimento concluído'],
+    ['14h02', 'Relato registrado'],
+    ['14h03', 'Recebido na central da Guarda'],
+    ['14h05', 'Equipe despachada pelo operador'],
+    ['14h12', 'Equipe no local'],
   ]
   return (
     <div className="split">
       <div className="copy">
-        <Kicker>O atendimento</Kicker>
+        <Kicker>Despacho e retorno</Kicker>
         <h2>
-          A equipe atende.{' '}
-          <br />
-          <em>A moradora acompanha.</em>
+          A central despacha. <br />
+          <em>O agente recebe.</em>
         </h2>
         <p className="p-lead">
-          O órgão organiza sua fila e atualiza cada atendimento. Se precisar da guarda, envia o despacho com mídia e
-          localização. Pelo protocolo, a moradora vê como o caso avança.
+          Depois de conferir o relato, o operador despacha a equipe. No aplicativo da Guarda, o agente recebe
+          o local e o vídeo. A central atualiza o atendimento, e o cidadão vê o andamento público pelo
+          protocolo.
         </p>
       </div>
       <div className="p-card">
@@ -302,7 +400,7 @@ function Atendimento() {
         </div>
         <div className="p-card-foot">
           <Icon d="phone" />
-          Histórico disponível no app do cidadão
+          Horários fictícios para demonstração
         </div>
       </div>
     </div>
@@ -310,8 +408,8 @@ function Atendimento() {
 }
 
 const BARS = [
-  6, 13, 10, 22, 32, 16, 37, 29, 19, 35, 48, 31, 18, 26, 38, 14, 10, 22, 38, 47, 24, 30, 16, 10, 23, 36, 46, 30, 24,
-  18, 12, 8, 22, 32, 45, 24, 16, 30, 39, 25, 13, 29, 20, 12, 6,
+  6, 13, 10, 22, 32, 16, 37, 29, 19, 35, 48, 31, 18, 26, 38, 14, 10, 22, 38, 47, 24, 30, 16, 10, 23, 36, 46,
+  30, 24, 18, 12, 8, 22, 32, 45, 24, 16, 30, 39, 25, 13, 29, 20, 12, 6,
 ]
 
 function Inteligencia({ active, reduce }: SceneProps) {
@@ -320,20 +418,19 @@ function Inteligencia({ active, reduce }: SceneProps) {
       <div className="copy">
         <Kicker>Inteligência artificial</Kicker>
         <h2>
-          O operador lê{' '}
-          <br />
-          <em>o que a rua contou.</em>
+          A fala do vídeo <br />
+          <em>chega por escrito.</em>
         </h2>
         <p className="p-lead">
-          Ao abrir um vídeo, a equipe encontra a fala transcrita com marcações de tempo. Se o cidadão escolheu
-          “Outros”, a triagem pode reclassificar o chamado quando a confiança é alta e encaminhá-lo ao órgão
-          correspondente.
+          O operador pode localizar o trecho do vídeo em que o morador explica o ocorrido. A triagem sugere a
+          categoria e pode reclassificar “Outros” quando há confiança alta. A central avalia a urgência e
+          decide o despacho.
         </p>
       </div>
       <figure className="console">
         <figcaption>
           <span>Vídeo do chamado</span>
-          <Demo />
+          <Demo>Exemplo ilustrativo</Demo>
         </figcaption>
         <div className="sound" aria-hidden="true">
           <div className="bars">
@@ -345,11 +442,11 @@ function Inteligencia({ active, reduce }: SceneProps) {
         </div>
         <div className="console-body">
           <span className="console-label">Transcrição · 00:04</span>
-          <blockquote className="typed">“A rua alagou na esquina.”</blockquote>
+          <blockquote className="typed">“Estão danificando um banco aqui na praça.”</blockquote>
           <div className="inference">
             <span>Tipo sugerido</span>
             <strong>
-              <Decode text="Alagamento" active={active} reduce={reduce} delay={1100} />
+              <Decode text="Ocorrência de segurança" active={active} reduce={reduce} delay={1100} />
             </strong>
           </div>
           <div className="confidence" aria-hidden="true">
@@ -369,16 +466,15 @@ function Verificacao({ active, reduce }: SceneProps) {
   return (
     <div className="split">
       <div className="copy">
-        <Kicker>App da guarda</Kicker>
+        <Kicker>Verificação em campo · Acesso restrito</Kicker>
         <h2>
-          Uma placa no vídeo.{' '}
-          <br />
+          Uma placa no vídeo. <br />
           <em>Um recorte para conferir.</em>
         </h2>
         <p className="p-lead">
-          A leitura de placas compara os caracteres visíveis com a lista de veículos procurados. O reconhecimento facial
-          compara rostos com a lista de pessoas procuradas. Um operador revisa cada possível correspondência antes de
-          qualquer ação.
+          A leitura de placas compara os caracteres visíveis com a lista de veículos procurados. O
+          reconhecimento facial compara rostos com a lista de pessoas procuradas. A central confere o recorte
+          e confirma ou descarta a sugestão. Qualquer providência depende de avaliação humana.
         </p>
       </div>
       <figure className="console">
@@ -407,168 +503,131 @@ function Verificacao({ active, reduce }: SceneProps) {
   )
 }
 
-/** Quadro de três colunas que aparecem uma por vez a cada clique. */
-function Matrix({ step, cols }: { step: number; cols: ReactNode[] }) {
-  return (
-    <div className="matrix">
-      {cols.map((c, i) => (
-        <article key={i} className={i <= step ? 'shown' : undefined} aria-hidden={i > step || undefined}>
-          {c}
-        </article>
-      ))}
-    </div>
-  )
-}
-
-function ModulosIA({ step }: SceneProps) {
-  return (
-    <div className="board">
-      <Kicker>Inteligência artificial</Kicker>
-      <h2>
-        O que a IA <em>consegue analisar?</em>
-      </h2>
-      <Matrix
-        step={step}
-        cols={[
-          <>
-            <h3>Fala e triagem</h3>
-            <dl>
-              <dt>Transcrição</dt>
-              <dd>Localiza no tempo a fala gravada em vídeo.</dd>
-              <dt>Tipo de chamado</dt>
-              <dd>Sugere a categoria a partir do material recebido.</dd>
-            </dl>
-          </>,
-          <>
-            <h3>Serviços urbanos</h3>
-            <dl>
-              <dt>Problemas na rua</dt>
-              <dd>Sinaliza buraco, árvore caída ou poste apagado.</dd>
-              <dt>Tipo de resíduo</dt>
-              <dd>Sugere uma de cinco categorias de material.</dd>
-              <dt>Incêndio</dt>
-              <dd>Marca indícios de fogo ou fumaça para revisão.</dd>
-            </dl>
-          </>,
-          <>
-            <h3>Verificação em campo</h3>
-            <dl>
-              <dt>Reconhecimento facial</dt>
-              <dd>Compara os rostos do vídeo com a lista de procurados.</dd>
-              <dt>Leitura de placas</dt>
-              <dd>Compara a placa lida com a lista de placas procuradas.</dd>
-            </dl>
-          </>,
-        ]}
-      />
-      <p className="board-note">Fotos e vídeos são processados nas máquinas da própria operação.</p>
-    </div>
-  )
-}
-
 function Protecao() {
   return (
     <div className="split">
       <div className="copy">
         <Kicker>Proteção à mulher</Kicker>
         <h2>
-          Um pedido de socorro{' '}
-          <br />
-          <em>chega à guarda.</em>
+          Um pedido discreto <br />
+          <em>aciona a Guarda.</em>
         </h2>
         <p className="p-lead">
-          Com uma medida protetiva ativa cadastrada, a mulher pode pedir ajuda pressionando o botão de socorro por 1,2
-          segundo. Até cinco pessoas de confiança que aceitaram o convite podem receber um link temporário com a última
-          localização disponível.
+          Com a medida protetiva ativa cadastrada, a mulher pressiona o botão de socorro por 1,2 segundo. Na
+          proposta para João Pessoa, a central recebe a emergência e coordena o atendimento com a equipe
+          responsável.
         </p>
       </div>
-      <figure className="photo">
-        <img src={img.guarda} alt="Viatura da Guarda Municipal de Marabá" />
-        <Reticle />
-        <div className="signal" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-          <b>SOS</b>
+      <div className="p-card">
+        <div className="p-card-head">
+          <span className="meta">Fluxo de proteção</span>
+          <Demo />
         </div>
-        <figcaption>Foto · Hallel · CC BY-SA 4.0 · Reenquadramento</figcaption>
-      </figure>
+        <div className="p-card-body sos-body">
+          <div className="signal" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+            <b>SOS</b>
+          </div>
+          <h3>Um alerta, acessos definidos</h3>
+          <p>
+            O agente despachado consulta a última posição disponível. Cada acesso fica registrado. Até cinco
+            contatos de confiança que aceitaram o convite podem receber um link temporário.
+          </p>
+        </div>
+        <div className="p-card-foot">
+          <Icon d="lock" />O pedido de socorro segue mesmo sem sinal de GPS.
+        </div>
+      </div>
     </div>
   )
 }
 
-function Residuos() {
+function Frentes({ step }: SceneProps) {
   return (
-    <div className="split">
-      <div className="copy">
-        <Kicker>Serviços urbanos</Kicker>
-        <h2>
-          O que aconteceu{' '}
-          <br />
-          <em>com o resíduo?</em>
-        </h2>
-        <p className="p-lead">
-          Os agentes registram cada etapa com GPS, foto e observação. Pelo aplicativo, quem fez o chamado pode ver até
-          onde o material já chegou.
-        </p>
-        <ol className="waste-track" aria-label="Etapas do resíduo">
-          {['Coleta', 'Transporte', 'Recebimento', 'Triagem', 'Destino final'].map((s, i) => (
-            <li key={s} style={{ '--o': i } as CSSProperties}>
-              {s}
-            </li>
-          ))}
-        </ol>
-      </div>
-      <figure className="photo">
-        <img src={img.rio} alt="Resíduos acumulados à margem do Rio Acari" />
-        <Reticle />
-        <figcaption>Foto · Tânia Rêgo/Agência Brasil · CC BY 3.0 BR · Reenquadramento</figcaption>
-      </figure>
+    <div className="board inventory">
+      <Kicker>Aplicação municipal</Kicker>
+      <h2>
+        Onde a Guarda <em>pode usar o sistema?</em>
+      </h2>
+      <Matrix
+        step={step}
+        cols={[
+          col('Espaço público', 'Praças e patrimônio', [
+            'Um morador relata dano em um equipamento público.',
+            'A central confere o registro, despacha uma equipe e acompanha o atendimento.',
+          ]),
+          col('Comunidade escolar', 'Ronda Escolar', [
+            'A comunidade registra um pedido de apoio no entorno da escola.',
+            'A central avalia a demanda e orienta o despacho conforme o protocolo local.',
+          ]),
+          col('Proteção à mulher', 'Ronda Maria da Penha', [
+            'Um pedido de socorro chega vinculado a uma medida ativa cadastrada.',
+            'A central organiza o atendimento e restringe a consulta da localização à equipe autorizada.',
+          ]),
+        ]}
+      />
+      <p className="board-note">
+        Aplicações propostas com base nas frentes de atuação divulgadas pela Secretaria de Segurança Urbana e
+        Cidadania de João Pessoa.
+      </p>
+    </div>
+  )
+}
+
+function Confianca({ step }: SceneProps) {
+  return (
+    <div className="board inventory">
+      <Kicker>Inteligência e controle</Kicker>
+      <h2>
+        Quem pode ver <em>e decidir?</em>
+      </h2>
+      <Matrix
+        step={step}
+        cols={[
+          col('Entrada', 'Confiança do relato', [
+            'Validação da conta, origem da mídia, GPS e repetição de arquivos ajudam a ordenar a fila.',
+            'Emergências recebem prioridade mesmo sem cadastro ou GPS.',
+          ]),
+          col('Análise', 'Revisão humana', [
+            'O operador revisa alertas de rostos, placas, fogo ou fumaça no material recebido.',
+            'A IA pode sugerir a categoria. O despacho é decidido pela central.',
+          ]),
+          col('Acesso', 'Registro de ações', [
+            'Mídias ficam em armazenamento privado com acesso autenticado ou link temporário.',
+            'Análises são processadas na infraestrutura da operação. A auditoria registra quem fez cada ação.',
+          ]),
+        ]}
+      />
     </div>
   )
 }
 
 function Plataforma({ step }: SceneProps) {
-  const col = (meta: string, title: string, items: string[]) => (
-    <>
-      <span className="meta">{meta}</span>
-      <h3>{title}</h3>
-      <ul>
-        {items.map((t) => (
-          <li key={t}>{t}</li>
-        ))}
-      </ul>
-    </>
-  )
   return (
     <div className="board inventory">
-      <Kicker>Visão geral da plataforma</Kicker>
+      <Kicker>Visão geral</Kicker>
       <h2>
-        O que tem <em>no sistema?</em>
+        O que a operação <em>tem à disposição?</em>
       </h2>
       <Matrix
         step={step}
         cols={[
-          col('Para a população', 'App do cidadão', [
-            'Ocorrências e emergências com ou sem conta',
-            'Foto, vídeo, localização e contato opcional',
-            'Protocolos, histórico e rastreio do lixo',
-            'Validação de e-mail, telefone e documento, além da exclusão da conta',
-            'Botão de socorro e rede de apoio para medida protetiva ativa',
+          col('Quem pede ajuda', 'App do cidadão', [
+            'Registro com ou sem cadastro, vídeo ou foto, descrição e localização.',
+            'Emergências, protocolo e histórico público do atendimento.',
+            'Validação de conta e proteção à mulher quando há medida ativa cadastrada.',
           ]),
-          col('Para quem vai a campo', 'App da guarda', [
-            'Aviso de novo despacho com mídia e localização',
-            'Verificação por vídeo e histórico de resultados',
-            'Registro da coleta com GPS e foto',
-            'Acesso à última posição da vítima no despacho de socorro',
-            'Conta criada pela administração',
+          col('Quem coordena', 'Central da Guarda', [
+            'Fila, mapa, filtros e indicadores dos chamados do órgão.',
+            'Mídias, transcrições, prioridade e revisão dos alertas de IA.',
+            'Transferência, despacho, atualização de status e auditoria por permissão.',
           ]),
-          col('Para a gestão', 'Painel dos órgãos', [
-            'Fila, mapa, filtros e indicadores',
-            'Status, transferência e despacho à guarda',
-            'Validação de documentos e revisão das detecções de IA',
-            'Regras de destino, órgãos, usuários e permissões',
-            'Registro das ações para auditoria',
+          col('Quem atende', 'App da Guarda', [
+            'Aviso de despacho com mídia e localização da ocorrência.',
+            'Verificação por vídeo e histórico dos resultados.',
+            'Consulta registrada da posição da vítima no despacho de socorro.',
           ]),
         ]}
       />
@@ -585,23 +644,21 @@ function Gestao({ active, reduce }: SceneProps) {
   return (
     <div className="split">
       <div className="copy">
-        <Kicker>Painel dos órgãos</Kicker>
+        <Kicker>Gestão da central</Kicker>
         <h2>
-          O que pede atenção{' '}
-          <br />
-          <em>neste momento?</em>
+          O que a central <br />
+          <em>precisa priorizar?</em>
         </h2>
         <p className="p-lead">
-          No navegador, cada órgão acompanha a própria fila. O gestor filtra os casos, localiza ocorrências no mapa e
-          confere o que está aberto, em atendimento ou concluído. A administração define os destinos e revisa as ações
-          registradas.
+          A coordenação acompanha os chamados da Guarda no mapa e na fila. Os filtros mostram casos urgentes,
+          em atendimento e concluídos. No detalhe, a equipe consulta o protocolo e verifica o despacho.
         </p>
       </div>
       <div className="p-card dash">
         <div className="p-card-head">
-          <span className="meta">Defesa Civil</span>
+          <span className="meta">Guarda Municipal · João Pessoa</span>
           <span className="live">
-            <i /> Ao vivo · painel ilustrativo
+            <i /> Ao vivo · dados simulados
           </span>
         </div>
         <div className="dash-stats">
@@ -616,9 +673,9 @@ function Gestao({ active, reduce }: SceneProps) {
         </div>
         <div className="desk-list">
           {[
-            ['Alagamento', 'Confiança alta', ''],
-            ['Desabamento', 'Urgente', 'red'],
-            ['Árvore caída', 'Confiança média', ''],
+            ['Dano em praça', 'Confiança alta', ''],
+            ['Pedido de socorro', 'Urgente', 'red'],
+            ['Apoio no entorno escolar', 'Confiança média', ''],
           ].map(([t, b, c], i) => (
             <div key={t} style={{ '--o': i } as CSSProperties}>
               <span>{t}</span>
@@ -627,9 +684,52 @@ function Gestao({ active, reduce }: SceneProps) {
           ))}
         </div>
         <div className="p-card-foot">
-          A pontuação considera a validação da conta, a mídia, o GPS e repetições. Emergências seguem como urgentes
-          mesmo sem GPS.
+          A pontuação considera a validação da conta, a mídia, o GPS e repetições. Emergências seguem como
+          urgentes mesmo sem GPS.
         </div>
+      </div>
+    </div>
+  )
+}
+
+function Piloto() {
+  const rows: [string, string][] = [
+    ['Central', 'Recebe e revisa o chamado'],
+    ['Equipe', 'Recebe mídia, local e protocolo'],
+    ['Cidadão', 'Acompanha o status público'],
+  ]
+  return (
+    <div className="split">
+      <div className="copy">
+        <Kicker>Próximo passo proposto</Kicker>
+        <h2>
+          Um exercício conjunto <br />
+          <em>com a Guarda.</em>
+        </h2>
+        <p className="p-lead">
+          A equipe da central e os agentes percorrem um atendimento simulado, do registro até o retorno ao
+          cidadão. O teste permite validar os responsáveis, as regras de encaminhamento e o que cada perfil
+          consegue consultar.
+        </p>
+      </div>
+      <div className="p-card">
+        <div className="p-card-head">
+          <span className="meta">Roteiro do piloto</span>
+          <Demo />
+        </div>
+        <div className="p-card-body">
+          <h3>O que verificar</h3>
+          {rows.map(([k, v], i) => (
+            <div key={k} className="data-row pilot-row" style={{ '--o': i } as CSSProperties}>
+              <span>{k}</span>
+              <b>
+                <Icon d="check" />
+                {v}
+              </b>
+            </div>
+          ))}
+        </div>
+        <div className="p-card-foot">Critérios de avaliação a pactuar com a Guarda.</div>
       </div>
     </div>
   )
@@ -638,14 +738,14 @@ function Gestao({ active, reduce }: SceneProps) {
 function Encerramento() {
   return (
     <div className="closing">
-      <Kicker>Alerta Cidadão</Kicker>
+      <Kicker>Alerta Cidadão · João Pessoa</Kicker>
       <h2>
-        Quem relatou acompanha.{' '}
-        <br />
-        <em>Quem atende tem contexto.</em>
+        Do pedido de apoio <br />
+        <em>ao agente em campo.</em>
       </h2>
       <p className="p-lead">
-        Qual serviço da sua cidade ganharia mais se a população e a equipe pudessem acompanhar o mesmo chamado?
+        Qual atendimento a Guarda quer testar primeiro? Podemos começar por uma praça, uma escola municipal ou
+        um pedido de proteção à mulher.
       </p>
       <a className="p-btn" href="/">
         Conhecer o site
@@ -655,18 +755,40 @@ function Encerramento() {
 }
 
 export const scenes: Scene[] = [
-  { id: 'abertura', label: 'Abertura', tone: 'dark', fx: 'glitch', steps: 1, Body: Abertura },
-  { id: 'como-funciona', label: 'Como funciona', tone: 'paper', fx: 'glitch', steps: howSteps.length, Body: ComoFunciona },
-  { id: 'registro', label: 'Registro', tone: 'paper', fx: 'glitch', steps: 1, Body: Registro },
-  { id: 'encaminhamento', label: 'Encaminhamento', tone: 'paper', fx: 'glitch', steps: 1, Body: Encaminhamento },
-  { id: 'atendimento', label: 'Atendimento', tone: 'paper', fx: 'glitch', steps: 1, Body: Atendimento },
-  { id: 'conexao', label: 'Do celular à central', tone: 'dark', fx: 'scan', steps: 1, Body: FlowScene },
-  { id: 'inteligencia', label: 'Transcrição e triagem', tone: 'dark', fx: 'scan', steps: 1, Body: Inteligencia },
+  { id: 'abertura', label: 'João Pessoa', tone: 'dark', fx: 'glitch', steps: 1, Body: Abertura },
+  {
+    id: 'como-funciona',
+    label: 'Como funciona',
+    tone: 'paper',
+    fx: 'glitch',
+    steps: guardaSteps.length,
+    Body: ComoFunciona,
+  },
+  { id: 'registro', label: 'Registro do cidadão', tone: 'paper', fx: 'glitch', steps: 1, Body: Registro },
+  {
+    id: 'encaminhamento',
+    label: 'Entrada na central',
+    tone: 'paper',
+    fx: 'glitch',
+    steps: 1,
+    Body: Encaminhamento,
+  },
+  { id: 'conexao', label: 'Do celular à Guarda', tone: 'dark', fx: 'scan', steps: 1, Body: FlowScene },
+  { id: 'atendimento', label: 'Despacho em campo', tone: 'paper', fx: 'glitch', steps: 1, Body: Atendimento },
+  {
+    id: 'inteligencia',
+    label: 'Transcrição e triagem',
+    tone: 'dark',
+    fx: 'scan',
+    steps: 1,
+    Body: Inteligencia,
+  },
   { id: 'verificacao', label: 'Verificação em campo', tone: 'dark', fx: 'scan', steps: 1, Body: Verificacao },
-  { id: 'modulos-ia', label: 'Módulos de IA', tone: 'dark', fx: 'scan', steps: 3, Body: ModulosIA },
   { id: 'protecao', label: 'Proteção à mulher', tone: 'paper', fx: 'iris', steps: 1, Body: Protecao },
-  { id: 'residuos', label: 'Coleta de resíduos', tone: 'paper', fx: 'glitch', steps: 1, Body: Residuos },
-  { id: 'plataforma', label: 'O que tem no sistema', tone: 'paper', fx: 'scan', steps: 3, Body: Plataforma },
+  { id: 'frentes', label: 'Aplicações em João Pessoa', tone: 'paper', fx: 'scan', steps: 3, Body: Frentes },
+  { id: 'confianca', label: 'Revisão e privacidade', tone: 'dark', fx: 'scan', steps: 3, Body: Confianca },
+  { id: 'plataforma', label: 'Recursos integrados', tone: 'paper', fx: 'scan', steps: 3, Body: Plataforma },
   { id: 'gestao', label: 'Painel de gestão', tone: 'paper', fx: 'glitch', steps: 1, Body: Gestao },
+  { id: 'piloto', label: 'Proposta de piloto', tone: 'paper', fx: 'glitch', steps: 1, Body: Piloto },
   { id: 'encerramento', label: 'Encerramento', tone: 'dark', fx: 'iris', steps: 1, Body: Encerramento },
 ]

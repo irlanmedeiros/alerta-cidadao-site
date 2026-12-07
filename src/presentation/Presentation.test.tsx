@@ -1,11 +1,10 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { howSteps } from '../data/content'
 import { setReducedMotion } from '../test/setup'
 import FlowScene, { flowPhases } from './FlowScene'
 import { CountUp, Decode } from './fx'
 import Presentation, { BOOT_MS } from './Presentation'
-import { scenes } from './scenes'
+import { guardaSteps, scenes } from './scenes'
 import { SWAP_MS } from './useDeck'
 
 const advance = (ms: number) => act(() => vi.advanceTimersByTime(ms))
@@ -38,8 +37,8 @@ describe('cenas', () => {
     }
   })
 
-  it('"Como funciona" tem uma etapa para cada passo do site', () => {
-    expect(scenes[idx('como-funciona')].steps).toBe(howSteps.length)
+  it('"Como funciona" tem uma etapa para cada passo do chamado', () => {
+    expect(scenes[idx('como-funciona')].steps).toBe(guardaSteps.length)
   })
 
   it('começa pela abertura e termina no encerramento', () => {
@@ -65,8 +64,8 @@ describe('Apresentação', () => {
 
   it('começa na primeira cena, com o título e o contador', () => {
     open()
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Da ocorrência à resposta.')
-    expect(screen.getByText(/01 \/ 14/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Da praça à central da Guarda.')
+    expect(screen.getByText(/01 \/ 15/)).toBeInTheDocument()
     expect(backBtn()).toBeDisabled()
   })
 
@@ -81,13 +80,15 @@ describe('Apresentação', () => {
     open()
     fireEvent.click(nextBtn())
     expect(current().id).toBe('como-funciona')
-    const steps = () => within(current()).getAllByRole('listitem').slice(0, howSteps.length)
+    const steps = () => within(current()).getAllByRole('listitem').slice(0, guardaSteps.length)
     expect(steps()[0]).toHaveAttribute('aria-current', 'step')
-    for (let i = 1; i < howSteps.length; i++) {
+    for (let i = 1; i < guardaSteps.length; i++) {
       fireEvent.click(nextBtn())
       expect(current().id).toBe('como-funciona')
       expect(steps()[i]).toHaveAttribute('aria-current', 'step')
-      expect(screen.getByText(`etapa ${i + 1} de ${howSteps.length}`, { exact: false })).toBeInTheDocument()
+      expect(
+        screen.getByText(`etapa ${i + 1} de ${guardaSteps.length}`, { exact: false }),
+      ).toBeInTheDocument()
     }
     fireEvent.click(nextBtn())
     expect(current().id).toBe('registro')
@@ -127,7 +128,9 @@ describe('Apresentação', () => {
     expect(current().id).toBe('registro')
     fireEvent.click(backBtn())
     expect(current().id).toBe('como-funciona')
-    expect(screen.getByText(`etapa ${howSteps.length} de ${howSteps.length}`, { exact: false })).toBeInTheDocument()
+    expect(
+      screen.getByText(`etapa ${guardaSteps.length} de ${guardaSteps.length}`, { exact: false }),
+    ).toBeInTheDocument()
   })
 
   it('a cena anterior some quando a transição termina', () => {
@@ -140,7 +143,7 @@ describe('Apresentação', () => {
   })
 
   it('cenas de IA entram com a linha de varredura', () => {
-    history.replaceState(null, '', '#atendimento')
+    history.replaceState(null, '', '#encaminhamento')
     open()
     fireEvent.click(nextBtn())
     expect(current().id).toBe('conexao')
@@ -160,9 +163,9 @@ describe('Apresentação', () => {
 
   it('a barra de progresso leva a qualquer cena', () => {
     open()
-    fireEvent.click(screen.getByRole('button', { name: /Ir para a cena 10: Proteção à mulher/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Ir para a cena 9: Proteção à mulher/ }))
     expect(current().id).toBe('protecao')
-    expect(screen.getByRole('button', { name: /Ir para a cena 10/ })).toHaveAttribute('aria-current', 'step')
+    expect(screen.getByRole('button', { name: /Ir para a cena 9/ })).toHaveAttribute('aria-current', 'step')
   })
 
   it('no fim, o Avançar fica desativado e o rodapé avisa', () => {
@@ -212,17 +215,26 @@ describe('Apresentação', () => {
   })
 })
 
-describe('Do celular à central', () => {
+describe('Do celular à Guarda', () => {
   const phaseOf = (c: HTMLElement) => c.querySelector('.cx')!.getAttribute('data-phase')
 
-  it('toca as fases sozinha e para na última', () => {
+  it('toca as fases sozinha, do relato ao agente, e para na última', () => {
     const { container } = render(<FlowScene active step={0} reduce={false} />)
     expect(phaseOf(container)).toBe('capture')
-    for (const p of flowPhases.slice(0, -1)) advance(p.hold)
-    expect(phaseOf(container)).toBe('receive')
+    expect(screen.getByText('0 novos')).toBeInTheDocument()
+    const until = (id: string) => {
+      while (phaseOf(container) !== id) advance(flowPhases.find((p) => p.id === phaseOf(container))!.hold)
+    }
+    until('receive')
     expect(screen.getByText('1 novo')).toBeInTheDocument()
+    expect(screen.getByText('Operador em avaliação')).toBeInTheDocument()
+    until('dispatch')
+    expect(screen.getByText('Equipe despachada')).toBeInTheDocument()
+    until('field')
+    expect(screen.getAllByText('Em atendimento').length).toBeGreaterThan(0)
+    expect(screen.getByText('Protocolo e local recebidos')).toBeInTheDocument()
     advance(10000)
-    expect(phaseOf(container)).toBe('receive')
+    expect(phaseOf(container)).toBe('field')
   })
 
   it('recomeça do início quando a cena volta a entrar', () => {
@@ -236,7 +248,7 @@ describe('Do celular à central', () => {
 
   it('com "reduzir movimento" mostra direto o resultado', () => {
     const { container } = render(<FlowScene active step={0} reduce />)
-    expect(phaseOf(container)).toBe('receive')
+    expect(phaseOf(container)).toBe('field')
   })
 })
 

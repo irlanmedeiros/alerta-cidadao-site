@@ -9,20 +9,25 @@ o visual está todo em CSS próprio, separado por seção.
 ## Apresentação (`/apresentacao/`)
 
 O botão **Apresentação** no topo do site (e no menu do celular) abre uma apresentação em cenas,
-em tela cheia, para reuniões com investidores e clientes. Ela foi pensada para ser conduzida
-**com um único botão**: quem apresenta só aperta "avançar".
+em tela cheia, focada em **segurança pública**: a proposta de integração com a Guarda Municipal
+(Guarda Civil Metropolitana) de João Pessoa. O exemplo que atravessa as cenas é um morador que
+relata dano a um banco de praça, do registro no celular ao agente em campo, e termina com a
+proposta de piloto. Ela foi pensada para ser conduzida **com um único botão**: quem apresenta
+só aperta "avançar".
 
 - **Avançar:** botão "Avançar" na tela, seta →, Page Down (o padrão dos passadores de slides),
   espaço ou Enter. **Voltar:** ←, Page Up ou o botão de seta. Home/End vão ao início e ao fim.
   No celular e no tablet, deslizar para os lados.
-- **Etapas dentro da cena:** "Como funciona" passa pelas quatro etapas (você registra, o sistema
-  avalia, vai ao órgão certo, você acompanha) a cada clique, sem precisar clicar em cada uma.
-  Os quadros de três colunas (módulos de IA e "O que tem no sistema") revelam uma coluna por vez.
-- **Cena automática:** "Do celular à central" toca sozinha (celular → triagem por IA → painel).
+- **Etapas dentro da cena:** "Como funciona" passa pelas quatro etapas (o cidadão registra, o
+  sistema avalia, chega à central da Guarda, o cidadão acompanha) a cada clique, sem precisar
+  clicar em cada uma. Os quadros de três colunas (aplicações em João Pessoa, revisão e
+  privacidade, recursos integrados) revelam uma coluna por vez.
+- **Cena automática:** "Do celular à Guarda" toca sozinha (celular → triagem por IA → central
+  da Guarda → aplicativo do agente).
 - **Atalhos:** F liga a tela cheia. O cursor some com o mouse parado. Cada cena tem endereço
   próprio (ex.: `/apresentacao/#gestao`) para abrir direto nela.
 - **Efeitos:** fundo de rede com pulsos, varredura e falha digital nas trocas de cena, textos que
-  "decodificam", números que contam, mira sobre as fotos. Com "reduzir movimento" ativado no
+  "decodificam", números que contam, radar da central na abertura. Com "reduzir movimento" ativado no
   sistema, tudo aparece sem animação.
 
 Código em `src/presentation/` (`scenes.tsx` tem o texto de cada cena) e entrada em

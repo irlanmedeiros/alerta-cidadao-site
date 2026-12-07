@@ -42,7 +42,10 @@ beforeEach(() => {
   } as unknown as typeof ResizeObserver
   history.replaceState(null, '', '/apresentacao/')
 })
-afterEach(() => vi.useRealTimers())
+afterEach(() => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+})
 
 describe('TechField (fundo de rede)', () => {
   it('desenha a rede e solta pulsos vermelhos a cada quadro', () => {
@@ -60,6 +63,7 @@ describe('TechField (fundo de rede)', () => {
 
   it('no tema claro usa traço escuro', () => {
     const ctx = fakeCanvas()
+    vi.spyOn(Math, 'random').mockReturnValue(0.9) // sem pulsos: o último preenchimento é o dos pontos
     render(<TechField reduce={false} tone="paper" />)
     advance(50)
     expect(String(ctx.fillStyle)).toContain('28,25,23')
@@ -132,7 +136,10 @@ describe('detalhes da tela', () => {
     advance(BOOT_MS)
     fireEvent.keyDown(window, { key: 'f' })
     expect(request).toHaveBeenCalledTimes(1)
-    Object.defineProperty(document, 'fullscreenElement', { value: document.documentElement, configurable: true })
+    Object.defineProperty(document, 'fullscreenElement', {
+      value: document.documentElement,
+      configurable: true,
+    })
     fireEvent.click(screen.getByRole('button', { name: /Tela cheia/ }))
     expect(exit).toHaveBeenCalledTimes(1)
     Object.defineProperty(document, 'fullscreenElement', { value: null, configurable: true })
