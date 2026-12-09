@@ -13,7 +13,7 @@ export default function Situations() {
             <br />
             <span className="red">você conhece.</span>
           </h2>
-          <p className="sub">E o que o Alerta Cidadão faz em cada uma delas.</p>
+          <p className="sub">E o que o Cidadão Alerta faz em cada uma delas.</p>
         </div>
         <div className="cases-list">
           {situations.map((s) => (

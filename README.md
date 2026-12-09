@@ -1,6 +1,6 @@
-# Alerta Cidadão — site institucional
+# Cidadão Alerta — site institucional
 
-Landing page informativa do Alerta Cidadão: o que é, como funciona, os três aplicativos
+Landing page informativa do Cidadão Alerta: o que é, como funciona, os três aplicativos
 (cidadão, guarda e painel dos órgãos), IA, proteção à mulher, privacidade e dúvidas.
 
 Feita em **React 19 + Vite + TypeScript**, a mesma base do painel admin. Sem biblioteca de UI:

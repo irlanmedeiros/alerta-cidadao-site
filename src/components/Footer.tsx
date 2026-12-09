@@ -21,9 +21,9 @@ export default function Footer() {
     <footer className="foot">
       <div className="wrap">
         <p className="foot-word" aria-hidden="true">
-          Alerta
+          Cidadão
           <br />
-          Cidadão.
+          Alerta.
         </p>
         <div className="foot-grid">
           <nav className="foot-nav" aria-label="Rodapé">
@@ -77,7 +77,7 @@ export default function Footer() {
           </div>
         </div>
         <div className="foot-bottom">
-          <span>© 2026 Alerta Cidadão. Todos os direitos reservados.</span>
+          <span>© 2026 Cidadão Alerta. Todos os direitos reservados.</span>
           <nav aria-label="Legal">
             <a href="/termos">Termos de Uso</a>
             <a href="/privacidade">Política de Privacidade</a>

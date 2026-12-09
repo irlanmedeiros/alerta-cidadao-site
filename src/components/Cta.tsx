@@ -12,7 +12,7 @@ export default function Cta() {
           <span className="dk">A cidade resolve.</span>
         </h2>
         <p className="cta-p rv">
-          Baixe o Alerta Cidadão e abra seu primeiro chamado em menos de um minuto, com ou sem conta.
+          Baixe o Cidadão Alerta e abra seu primeiro chamado em menos de um minuto, com ou sem conta.
         </p>
         <div className="stores rv">
           <a className="store" href="#baixar" aria-label="Baixar na Google Play">

@@ -51,12 +51,12 @@ export default function Nav() {
   return (
     <header className={'nav' + (scrolled ? ' scrolled' : '') + (open ? ' open' : '')}>
       <div className="wrap">
-        <a className="brand" href="#topo" aria-label="Alerta Cidadão, início" onClick={close}>
+        <a className="brand" href="#topo" aria-label="Cidadão Alerta, início" onClick={close}>
           <img src={img.logo} alt="" width="40" height="40" />
           <b>
-            Alerta
+            Cidadão
             <br />
-            Cidadão<span className="dot">.</span>
+            Alerta<span className="dot">.</span>
           </b>
         </a>
         <nav className="nav-links" aria-label="Principal">

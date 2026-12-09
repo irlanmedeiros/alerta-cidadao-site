@@ -71,7 +71,7 @@ export default function Hero() {
             </span>
           </h1>
           <p className="hero-sub fu">
-            O Alerta Cidadão leva sua ocorrência, com foto, vídeo e localização, direto ao órgão responsável.
+            O Cidadão Alerta leva sua ocorrência, com foto, vídeo e localização, direto ao órgão responsável.
           </p>
           <div className="hero-actions fu">
             <a className="btn" href="#baixar">

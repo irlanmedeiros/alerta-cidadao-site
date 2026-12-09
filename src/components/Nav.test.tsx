@@ -9,7 +9,7 @@ const menuButton = () => screen.getByRole('button', { name: /menu/i })
 describe('Nav', () => {
   it('mostra a marca, os links principais e o botão de baixar', () => {
     render(<Nav />)
-    expect(screen.getByRole('link', { name: 'Alerta Cidadão, início' })).toHaveAttribute('href', '#topo')
+    expect(screen.getByRole('link', { name: 'Cidadão Alerta, início' })).toHaveAttribute('href', '#topo')
     const main = screen.getByRole('navigation', { name: 'Principal' })
     const links = within(main).getAllByRole('link')
     expect(links.map((a) => a.getAttribute('href'))).toEqual(navLinks.map(([h]) => h))
