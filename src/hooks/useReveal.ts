@@ -11,12 +11,13 @@ export function useReveal() {
     let pending = Array.from(document.querySelectorAll<HTMLElement>('.rv:not(.in)'))
     const reveal = () => {
       const lim = innerHeight * 0.94
+      // quantos irmãos (mesmo pai) já entraram nesta mesma passada
+      const batch = new Map<Element | null, number>()
       pending = pending.filter((el) => {
         if (el.getBoundingClientRect().top > lim) return true
-        const sibs = Array.from(el.parentElement?.children ?? []).filter(
-          (x) => x.classList.contains('rv') && !x.classList.contains('in'),
-        )
-        el.style.transitionDelay = Math.min(Math.max(0, sibs.indexOf(el)), 6) * 70 + 'ms'
+        const n = batch.get(el.parentElement) ?? 0
+        batch.set(el.parentElement, n + 1)
+        el.style.transitionDelay = Math.min(n, 6) * 70 + 'ms'
         el.classList.add('in')
         return false
       })

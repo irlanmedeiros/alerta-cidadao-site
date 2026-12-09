@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TOKENS — identidade do Alerta Cidadão (painel admin + documento)
+   TOKENS — identidade do Cidadão Alerta (painel admin + documento)
    ========================================================================== */
 :root {
   --bg: #0a0a0a;
@@ -44,10 +44,13 @@
 }
 html {
   scroll-behavior: smooth;
+  /* âncoras não ficam escondidas atrás do menu fixo */
+  scroll-padding-top: 72px;
   -webkit-text-size-adjust: 100%;
 }
 body {
   margin: 0;
+  overflow-x: clip;
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-body);

@@ -141,7 +141,8 @@ export default function Privacy() {
                 Gestor
               </div>
               <div className="h" role="columnheader">
-                Atendente
+                {/* hífen opcional: quebra só em telas bem estreitas */}
+                Aten{'\u00AD'}dente
               </div>
               <div role="cell">Chamados do próprio órgão</div>
               <div className="c1 y" role="cell">

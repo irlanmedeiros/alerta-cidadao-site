@@ -34,7 +34,7 @@ export default function HowItWorks() {
               <span className="red">com a cidade.</span>
             </h2>
             <p className="lead">
-              O Alerta Cidadão recebe <strong>ocorrências públicas</strong> enviadas por cidadãos, com foto,
+              O Cidadão Alerta recebe <strong>ocorrências públicas</strong> enviadas por cidadãos, com foto,
               vídeo e localização, e <strong>encaminha cada uma ao órgão responsável</strong>, com apoio de
               inteligência artificial e revisão humana.
             </p>

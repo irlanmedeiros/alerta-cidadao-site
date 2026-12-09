@@ -7,6 +7,19 @@ import { img } from '../assets/img'
 
 export type TagTone = 'tag-r' | 'tag-n' | 'tag-g' | 'tag-a'
 
+/* Navegação principal (barra do topo e menu do celular): [âncora, rótulo] */
+export const navLinks: [string, string][] = [
+  ['#como-funciona', 'Como funciona'],
+  ['#aplicativos', 'Aplicativos'],
+  ['#ia', 'Inteligência artificial'],
+  ['#protecao', 'Proteção à mulher'],
+  ['#privacidade', 'Privacidade'],
+  ['#duvidas', 'Dúvidas'],
+]
+
+/* Página da apresentação em slides (apresentacao/index.html), aberta pelo botão "Apresentação" */
+export const PRESENTATION_URL = '/apresentacao/'
+
 /* Hero: cada tipo de chamado vai a um órgão (foto troca junto) */
 export const heroScenes: {
   tab: string
