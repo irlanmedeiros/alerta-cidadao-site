@@ -8,30 +8,28 @@ o visual está todo em CSS próprio, separado por seção.
 
 ## Apresentação (`/apresentacao/`)
 
-O botão **Apresentação** no topo do site (e no menu do celular) abre uma apresentação em cenas,
-em tela cheia, focada em **segurança pública**: a proposta de integração com a Guarda Municipal
-(Guarda Civil Metropolitana) de João Pessoa. O exemplo que atravessa as cenas é um morador que
-relata dano a um banco de praça, do registro no celular ao agente em campo, e termina com a
-proposta de piloto. Ela foi pensada para ser conduzida **com um único botão**: quem apresenta
-só aperta "avançar".
+O botão **Apresentação** no topo do site (e no menu do celular) abre a proposta de
+**reconhecimento facial e de placas** para a Guarda Civil Metropolitana de João Pessoa, em 8 slides
+nas cores e fontes do site: abertura, do celular à central da Guarda, rosto no vídeo da orla,
+comparação de rostos, leitura de placa, conferência da placa, o que a equipe recebe e o convite
+para testar os dois casos. Todas as imagens e dados são fictícios.
 
-- **Avançar:** botão "Avançar" na tela, seta →, Page Down (o padrão dos passadores de slides),
-  espaço ou Enter. **Voltar:** ←, Page Up ou o botão de seta. Home/End vão ao início e ao fim.
-  No celular e no tablet, deslizar para os lados.
-- **Etapas dentro da cena:** "Como funciona" passa pelas quatro etapas (o cidadão registra, o
-  sistema avalia, chega à central da Guarda, o cidadão acompanha) a cada clique, sem precisar
-  clicar em cada uma. Os quadros de três colunas (aplicações em João Pessoa, revisão e
-  privacidade, recursos integrados) revelam uma coluna por vez.
-- **Cena automática:** "Do celular à Guarda" toca sozinha (celular → triagem por IA → central
-  da Guarda → aplicativo do agente).
-- **Atalhos:** F liga a tela cheia. O cursor some com o mouse parado. Cada cena tem endereço
-  próprio (ex.: `/apresentacao/#gestao`) para abrir direto nela.
-- **Efeitos:** fundo de rede com pulsos, varredura e falha digital nas trocas de cena, textos que
-  "decodificam", números que contam, radar da central na abertura. Com "reduzir movimento" ativado no
-  sistema, tudo aparece sem animação.
+- **Navegar:** seta → / ←, Page Down / Page Up (passador de slides), espaço, Home/End, os botões
+  ← → do rodapé ou deslizar para os lados no celular.
+- **Cena automática:** "Do celular à central" toca sozinha (celular → IA → fila de revisão).
+- **Reduzir movimento:** com a opção ativada no sistema, tudo aparece sem animação.
+- **PDF:** `/apresentacao/guarda-municipal-jp.pdf` (um slide por página, 16:9).
 
-Código em `src/presentation/` (`scenes.tsx` tem o texto de cada cena) e entrada em
-`apresentacao/index.html`.
+É um HTML único e autocontido (`apresentacao/index.html`, com as imagens embutidas): abre direto
+no navegador, sem build, e o Vite só o copia para `dist/apresentacao/`. Ele tem modo de impressão
+próprio, então para gerar o PDF de novo depois de mudar o HTML:
+
+```bash
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new \
+  --window-size=1600,900 --no-pdf-header-footer --virtual-time-budget=15000 \
+  --print-to-pdf="$PWD/public/apresentacao/guarda-municipal-jp.pdf" \
+  "file://$PWD/apresentacao/index.html"
+```
 
 ## Rodar
 
@@ -63,8 +61,6 @@ Vitest com jsdom e Testing Library. Os testes ficam ao lado do código (`*.test.
 | `src/components/RouterSection.test.tsx` | "Para onde vai o meu chamado?": destino, selo de emergência, cliques rápidos |
 | `src/components/interactive.test.tsx` | Como funciona, Dúvidas, Proteção (animação do anel) e consulta de protocolo |
 | `src/App.test.tsx` | página inteira: ordem das seções, âncoras válidas, ids únicos, h1, alt, botões |
-| `src/presentation/Presentation.test.tsx` | apresentação: avançar/voltar (botão, teclado, passador, deslize), etapas, endereço por cena, fluxo automático |
-| `src/presentation/fx.test.tsx` | fundo animado, relógio, cursor parado, tela cheia |
 
 `src/test/setup.ts` simula o que o jsdom não tem (`matchMedia`, `IntersectionObserver`,
 `Element.animate`, canvas). O GitHub Actions (`.github/workflows/ci.yml`) roda typecheck, testes e build
@@ -90,7 +86,8 @@ gerenciador pelo arquivo de lock.
 
 ```
 index.html                  HTML base, fontes do Google e a classe .js (antes do primeiro paint)
-apresentacao/index.html     entrada da apresentação em cenas
+apresentacao/index.html     apresentação em slides (HTML único, imagens embutidas)
+public/apresentacao/        PDF da apresentação
 public/favicon.svg          logo
 src/
   main.tsx, App.tsx         entrada e ordem das seções
@@ -105,7 +102,6 @@ src/
   hooks/useReducedMotion.ts respeita "reduzir movimento" do sistema
   styles/                   CSS por seção; index.css importa na ordem; responsive.css por último
   assets/img/               fotos de exemplo + credits.json com fonte e licença
-  presentation/             apresentação: cenas, navegação (useDeck), efeitos (fx), CSS próprio
 prototipo/index.html        protótipo original em HTML único (referência visual)
 ```
 

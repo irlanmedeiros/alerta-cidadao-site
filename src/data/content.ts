@@ -17,7 +17,7 @@ export const navLinks: [string, string][] = [
   ['#duvidas', 'Dúvidas'],
 ]
 
-/* Página da apresentação em cenas (apresentacao/index.html), aberta pelo botão "Apresentação" */
+/* Página da apresentação em slides (apresentacao/index.html), aberta pelo botão "Apresentação" */
 export const PRESENTATION_URL = '/apresentacao/'
 
 /* Hero: cada tipo de chamado vai a um órgão (foto troca junto) */

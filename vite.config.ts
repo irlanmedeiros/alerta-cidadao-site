@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
   build: {
-    // duas páginas: o site (/) e a apresentação (/apresentacao/)
+    // duas páginas: o site (/) e a apresentação em slides (/apresentacao/, HTML único)
     rollupOptions: {
       input: {
         site: 'index.html',
@@ -21,7 +21,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/test/**', 'src/**/*.test.{ts,tsx}', 'src/main.tsx', 'src/presentation/main.tsx'],
+      exclude: ['src/test/**', 'src/**/*.test.{ts,tsx}', 'src/main.tsx'],
     },
   },
 })
